@@ -35,9 +35,45 @@ export interface TournamentPayload {
   description: string;
   start_date: string | null;
   end_date: string | null;
-  /** Solo al editar */
-  status?: TournamentStatus;
+  /** Reglas propias del torneo; null = usa las de la liga */
+  rules_config?: Partial<TournamentRules> | null;
 }
+
+export type Tiebreaker = 'points' | 'goal_diff' | 'goals_for' | 'goals_against' | 'fair_play' | 'wins';
+
+export interface TournamentRules {
+  points: { win: number; draw: number; loss: number };
+  fair_play: { yellow: number; red: number };
+  red_card_suspension_matches: number;
+  yellow_sin_bin_minutes: number;
+  match_duration_minutes: number;
+  tiebreakers: Tiebreaker[];
+}
+
+export const TIEBREAKER_LABELS: Record<Tiebreaker, string> = {
+  points: 'Puntos',
+  goal_diff: 'Diferencia de goles',
+  goals_for: 'Goles a favor',
+  goals_against: 'Menos goles en contra',
+  fair_play: 'Fair play (menos tarjetas)',
+  wins: 'Partidos ganados',
+};
+
+/** GET /tournaments/:id */
+export interface TournamentDetail extends Tournament {
+  /** Reglas propias (null = hereda las de la liga) */
+  rules_config: Partial<TournamentRules> | null;
+  league_rules: TournamentRules;
+  /** Las que aplican: liga + propias */
+  rules: TournamentRules;
+  tiebreaker_options: Tiebreaker[];
+  matches: { total: number; finished: number; cancelled: number; live: number; pending: number };
+  /** Terminado, archivado o cancelado: no admite cambios */
+  locked: boolean;
+}
+
+/** Estatus en los que el torneo es de solo lectura */
+export const LOCKED_STATUSES: TournamentStatus[] = ['finished', 'archived', 'cancelled'];
 
 export interface Enrollment {
   enrollment_id: number;
@@ -80,6 +116,13 @@ export class TournamentsApi {
   /** Al editar se puede enviar solo lo que cambia, pero la pantalla manda el formulario completo. */
   update(id: number, body: Partial<TournamentPayload>): Observable<ApiResponse<MessageResponse>> {
     return this.http.put<ApiResponse<MessageResponse>>(`${this.url}/${id}`, body);
+  }
+  get(id: number): Observable<ApiResponse<TournamentDetail>> {
+    return this.http.get<ApiResponse<TournamentDetail>>(`${this.url}/${id}`);
+  }
+  /** Terminar con partidos pendientes responde 409 si no se manda force */
+  changeStatus(id: number, status: TournamentStatus, force = false): Observable<ApiResponse<{ message: string; status: TournamentStatus }>> {
+    return this.http.put<ApiResponse<{ message: string; status: TournamentStatus }>>(`${this.url}/${id}/status`, { status, force });
   }
   remove(id: number): Observable<ApiResponse<MessageResponse>> {
     return this.http.delete<ApiResponse<MessageResponse>>(`${this.url}/${id}`);

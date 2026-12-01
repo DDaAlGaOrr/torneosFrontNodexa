@@ -1,0 +1,81 @@
+// Estilos comunes de las pantallas de configuración (torneo y liga)
+
+.settings-card {
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.settings-card__title {
+  margin: 0 0 6px;
+  font-size: 17px;
+  color: #111827;
+}
+
+.settings-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 18px;
+}
+
+@media (max-width: 720px) {
+  .settings-modes {
+    grid-template-columns: 1fr;
+  }
+}
+
+.settings-mode {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  cursor: pointer;
+
+  span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  small {
+    color: #6b7280;
+  }
+}
+
+.settings-mode--on {
+  border-color: #6366f1;
+  background: #eef2ff;
+}
+
+.settings-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+
+  div {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #f9fafb;
+  }
+
+  span {
+    font-size: 12px;
+    color: #6b7280;
+  }
+}
+
+.settings-summary__wide {
+  grid-column: 1 / -1;
+}
+
+.settings-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}

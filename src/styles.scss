@@ -26,18 +26,52 @@
 
 // En la capa "reset" (ver src/layers.css): si estuviera sin capa anularía el relleno de los componentes de PrimeNG
 @layer reset {
-    * {
+    *,
+    *::before,
+    *::after {
         margin: 0;
         padding: 0;
         box-sizing: border-box;
     }
+
+    // Lo básico que antes daba Bootstrap (ya no se usa): los controles heredan la letra,
+    // las tablas sin doble borde y las imágenes alineadas con el texto
+    button,
+    input,
+    select,
+    textarea {
+        font-family: inherit;
+        font-size: inherit;
+        line-height: inherit;
+    }
+
+    table {
+        border-collapse: collapse;
+    }
+
+    img,
+    svg {
+        vertical-align: middle;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+        line-height: 1.2;
+    }
 }
 
 body {
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
     font-family: var(--font-main);
     background-color: var(--bg-color);
     color: var(--text-primary);
     min-height: 100vh;
     overflow-x: hidden !important;
     position: relative;
+}
+
+/* Opción destructiva en los menús emergentes de PrimeNG (se pintan fuera del componente) */
+.p-menu .menu-danger .p-menuitem-text,
+.p-menu .menu-danger .p-menuitem-icon {
+  color: #dc2626;
 }

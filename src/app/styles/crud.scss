@@ -230,3 +230,22 @@ a.p-button.p-button-text {
     grid-template-columns: 1fr;
   }
 }
+
+/* Aviso de torneo cerrado (terminado, archivado o cancelado): solo lectura */
+.locked-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  color: #374151;
+  font-size: 14px;
+
+  .pi {
+    margin-top: 2px;
+    color: #6b7280;
+  }
+}

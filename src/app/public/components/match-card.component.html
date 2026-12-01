@@ -1,0 +1,39 @@
+<article class="mc" [class.mc--live]="m.status === 'in_progress'" [class.mc--off]="m.status === 'cancelled' || m.status === 'postponed'">
+  <header class="mc__meta">
+    <span class="mc__where">
+      <ng-container *ngIf="showTournament">
+        <a [routerLink]="['/', slug, 'torneo', m.tournament_id]">{{ m.tournament_name }}</a> ·
+      </ng-container>
+      <ng-container *ngIf="showRound">{{ m.round_name }}<ng-container *ngIf="m.group_name"> · {{ m.group_name }}</ng-container></ng-container>
+    </span>
+    <span class="mc__status" [class.mc__status--live]="m.status === 'in_progress'" [class.mc__status--final]="m.status === 'finished'"
+      *ngIf="m.status !== 'scheduled'">
+      <span class="mc__dot" *ngIf="m.status === 'in_progress'"></span>{{ statusLabel }}
+    </span>
+  </header>
+
+  <div class="mc__body">
+    <div class="mc__team" [class.mc__team--win]="winner('home')" [class.mc__team--lose]="loser('home')">
+      <app-team-badge [name]="m.home_team" [short]="m.home_short" [color]="m.home_color" [logo]="m.home_logo" [size]="30" />
+      <a *ngIf="m.home_team_id; else tbdHome" class="mc__name" [routerLink]="['/', slug, 'equipo', m.home_team_id]">{{ m.home_team }}</a>
+      <ng-template #tbdHome><span class="mc__name mc__name--tbd">Por definir</span></ng-template>
+      <strong class="mc__score" *ngIf="played">{{ m.score_home }}</strong>
+    </div>
+    <div class="mc__team" [class.mc__team--win]="winner('away')" [class.mc__team--lose]="loser('away')">
+      <app-team-badge [name]="m.away_team" [short]="m.away_short" [color]="m.away_color" [logo]="m.away_logo" [size]="30" />
+      <a *ngIf="m.away_team_id; else tbdAway" class="mc__name" [routerLink]="['/', slug, 'equipo', m.away_team_id]">{{ m.away_team }}</a>
+      <ng-template #tbdAway><span class="mc__name mc__name--tbd">Por definir</span></ng-template>
+      <strong class="mc__score" *ngIf="played">{{ m.score_away }}</strong>
+    </div>
+    <p class="mc__pens" *ngIf="m.penalties_home !== null">Penales {{ m.penalties_home }} – {{ m.penalties_away }}</p>
+  </div>
+
+  <footer class="mc__foot">
+    <span><i class="pi pi-calendar"></i> {{ day }}<ng-container *ngIf="time"> · {{ time }}</ng-container></span>
+    <span *ngIf="m.field_name">
+      <i class="pi pi-map-marker"></i>
+      <a *ngIf="m.maps_url; else plainField" [href]="m.maps_url" target="_blank" rel="noopener">{{ m.field_name }}</a>
+      <ng-template #plainField>{{ m.field_name }}</ng-template>
+    </span>
+  </footer>
+</article>

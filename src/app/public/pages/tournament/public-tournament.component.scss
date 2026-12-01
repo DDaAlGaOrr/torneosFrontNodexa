@@ -1,0 +1,147 @@
+.thead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 22px;
+  margin-bottom: 16px;
+  border-top: 4px solid var(--brand);
+
+  h1 {
+    margin: 8px 0 4px;
+    font-size: clamp(24px, 4vw, 34px);
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    margin: 0;
+    color: var(--muted);
+  }
+}
+
+.thead__info {
+  min-width: 0;
+  flex: 1;
+}
+
+.thead__progress {
+  margin-top: 12px;
+  max-width: 360px;
+
+  small {
+    color: var(--muted);
+  }
+}
+
+.thead__bar {
+  height: 6px;
+  margin-bottom: 4px;
+  border-radius: 999px;
+  background: var(--hover);
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    background: var(--brand);
+  }
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+  gap: 14px;
+}
+
+.group {
+  padding: 6px 4px 4px;
+}
+
+.group__title {
+  margin: 10px 12px 4px;
+  font-size: 17px;
+}
+
+.pos {
+  color: var(--muted);
+  font-weight: 700;
+  width: 32px;
+}
+
+.qualified .pos {
+  color: var(--brand-text);
+  box-shadow: inset 3px 0 0 var(--brand);
+}
+
+.legend {
+  margin: 12px 4px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.legend__mark {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--brand);
+  vertical-align: -1px;
+}
+
+.num {
+  margin-left: 6px;
+  color: var(--muted);
+}
+
+.day {
+  margin-bottom: 18px;
+}
+
+.day__title {
+  margin: 4px 0 10px;
+  font-size: 15px;
+  color: var(--muted);
+
+  &::first-letter {
+    text-transform: uppercase;
+  }
+}
+
+.bracket {
+  padding: 12px;
+  overflow-x: auto;
+}
+
+// El cuadro de eliminatoria usa variables propias: se adaptan al tema oscuro
+:host-context(.dark) .bracket ::ng-deep app-bracket-tree {
+  --bt-line: #3b4350;
+  --bt-card: #1d222b;
+  --bt-border: #2a303a;
+  --bt-text: #e8eaed;
+  --bt-muted: #9aa3af;
+  --bt-win: rgba(16, 185, 129, 0.16);
+  --bt-meta-bg: #161a21;
+  --bt-tbd-bg: #2a303a;
+  --bt-champion-bg: linear-gradient(180deg, rgba(245, 179, 1, 0.16), #1d222b);
+  --bt-champion-border: rgba(245, 179, 1, 0.45);
+}
+
+@media (max-width: 600px) {
+  .thead {
+    flex-direction: column;
+  }
+
+  .hide-sm {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .hide-xs {
+    display: none;
+  }
+
+  .pub-team-cell {
+    min-width: 0;
+  }
+}

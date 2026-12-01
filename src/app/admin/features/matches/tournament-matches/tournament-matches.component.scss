@@ -1,0 +1,58 @@
+.toolbar-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: #374151;
+  cursor: pointer;
+}
+
+.ref-names {
+  font-size: 13px;
+  color: #374151;
+}
+
+.ref-match {
+  margin: 0 0 12px;
+}
+
+.ref-list {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid #eef0f3;
+  }
+
+  .pi-flag {
+    color: #6b7280;
+  }
+}
+
+.ref-list__name {
+  flex: 1;
+  font-weight: 600;
+}
+
+.ref-form {
+  margin-top: 4px;
+}
+
+.ref-conflicts {
+  margin-top: 16px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 13px;
+
+  ul {
+    margin: 6px 0;
+    padding-left: 18px;
+  }
+}

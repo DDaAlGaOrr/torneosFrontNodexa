@@ -1,0 +1,18 @@
+<p-dialog [visible]="visible" (visibleChange)="$event ? null : close()" [header]="'Reportes — ' + tournamentName" [modal]="true"
+  [style]="{ width: '620px' }" [breakpoints]="{ '640px': '95vw' }">
+  <p class="reports__hint">Cada reporte se descarga como archivo CSV: ábrelo con Excel o Google Sheets.</p>
+  <ul class="reports">
+    <li *ngFor="let r of reports" class="reports__item">
+      <i [class]="r.icon + ' reports__icon'"></i>
+      <div class="reports__text">
+        <strong>{{ r.title }}</strong>
+        <small>{{ r.description }}</small>
+      </div>
+      <p-button label="Descargar" icon="pi pi-download" size="small" [outlined]="true" [loading]="busy() === r.key"
+        [disabled]="!!busy()" (onClick)="download(r)" />
+    </li>
+  </ul>
+  <ng-template pTemplate="footer">
+    <p-button label="Cerrar" [text]="true" (onClick)="close()" />
+  </ng-template>
+</p-dialog>

@@ -1,0 +1,47 @@
+.audit-filters {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.audit-date {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.audit-detail {
+  background: #f9fafb;
+  padding: 12px 16px !important;
+}
+
+.audit-changes {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin-bottom: 6px;
+
+  th,
+  td {
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid #e5e7eb;
+    vertical-align: top;
+    word-break: break-word;
+  }
+
+  th {
+    color: #6b7280;
+    font-weight: 600;
+  }
+}
+
+.audit-before {
+  color: #9a3412;
+}
+
+.audit-after {
+  color: #166534;
+}
+
+.audit-code {
+  font-family: ui-monospace, Consolas, monospace;
+}

@@ -1,0 +1,152 @@
+.mc {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: var(--line-strong);
+  }
+}
+
+.mc--live {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+}
+
+.mc--off {
+  opacity: 0.6;
+}
+
+.mc__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+
+  a {
+    color: var(--brand-text);
+    font-weight: 600;
+    text-decoration: none;
+  }
+}
+
+.mc__where {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mc__status {
+  flex: none;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 11px;
+}
+
+.mc__status--live {
+  color: #ef4444;
+}
+
+.mc__status--final {
+  color: var(--muted);
+}
+
+.mc__dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: #ef4444;
+  animation: mc-pulse 1.2s ease-in-out infinite;
+  vertical-align: 1px;
+}
+
+@keyframes mc-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.mc__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mc__team {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mc__name {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.mc__name--tbd {
+  color: var(--muted);
+  font-weight: 500;
+  font-style: italic;
+}
+
+.mc__score {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  min-width: 26px;
+  text-align: right;
+}
+
+.mc__team--win .mc__name,
+.mc__team--win .mc__score {
+  color: var(--text);
+  font-weight: 800;
+}
+
+.mc__team--lose .mc__name,
+.mc__team--lose .mc__score {
+  color: var(--muted);
+}
+
+.mc__pens {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: right;
+}
+
+.mc__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12px;
+  color: var(--muted);
+
+  a {
+    color: inherit;
+  }
+
+  .pi {
+    font-size: 11px;
+    margin-right: 3px;
+  }
+}

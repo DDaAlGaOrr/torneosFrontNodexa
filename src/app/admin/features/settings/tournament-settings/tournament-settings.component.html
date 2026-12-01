@@ -1,0 +1,77 @@
+<p-toast position="top-right" />
+
+<div class="crud-page">
+  <a class="crud-back" routerLink="/admin/torneos"><i class="pi pi-arrow-left"></i> Volver a torneos</a>
+
+  <div class="crud-alert" *ngIf="error()" role="alert">
+    <span>{{ error() }}</span>
+    <button type="button" aria-label="Reintentar" (click)="load()">↻</button>
+  </div>
+  <p class="crud-muted" *ngIf="loading()">Cargando...</p>
+
+  <ng-container *ngIf="tournament() as t">
+    <div class="crud-page__header">
+      <div>
+        <h2 class="crud-page__title">{{ t.name }}</h2>
+        <p class="crud-page__subtitle">
+          <p-tag [value]="statusLabel(t.status)" /> · {{ t.matches.finished }} de {{ t.matches.total - t.matches.cancelled }} partidos jugados
+          <ng-container *ngIf="t.matches.pending"> · {{ t.matches.pending }} pendientes</ng-container>
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a pButton label="Partidos" icon="pi pi-list" class="p-button-outlined" [routerLink]="['/admin/torneos', t.id, 'partidos']"></a>
+        <p-button label="Reportes" icon="pi pi-download" [outlined]="true" (onClick)="reportsVisible = true" />
+      </div>
+    </div>
+
+    <section class="crud-card settings-card">
+      <h3 class="settings-card__title">Reglas de competición</h3>
+      <p class="crud-hint">
+        Al guardar, la tabla, el fair play y las sanciones del torneo se recalculan con las reglas nuevas (también los partidos ya jugados).
+      </p>
+
+      <div class="settings-modes">
+        <label class="settings-mode" [class.settings-mode--on]="mode === 'league'">
+          <p-radioButton name="mode" value="league" [ngModel]="mode" (ngModelChange)="mode = $event; onModeChange()" />
+          <span>
+            <strong>Usar las reglas de la liga</strong>
+            <small>Si cambias las reglas en "Liga y sitio público", este torneo las toma automáticamente.</small>
+          </span>
+        </label>
+        <label class="settings-mode" [class.settings-mode--on]="mode === 'own'">
+          <p-radioButton name="mode" value="own" [ngModel]="mode" (ngModelChange)="mode = $event; onModeChange()" />
+          <span>
+            <strong>Reglas propias para este torneo</strong>
+            <small>Por ejemplo, otro sistema de puntos o partidos más cortos.</small>
+          </span>
+        </label>
+      </div>
+
+      <div *ngIf="mode === 'league'" class="settings-summary">
+        <div><span>Puntos</span><strong>G {{ t.league_rules.points.win }} · E {{ t.league_rules.points.draw }} · P {{ t.league_rules.points.loss }}</strong></div>
+        <div><span>Duración</span><strong>{{ t.league_rules.match_duration_minutes }} min</strong></div>
+        <div><span>Descanso por amarilla</span><strong>{{ t.league_rules.yellow_sin_bin_minutes ? t.league_rules.yellow_sin_bin_minutes + ' min' : 'Sin descanso' }}</strong></div>
+        <div><span>Suspensión por roja</span><strong>{{ t.league_rules.red_card_suspension_matches }} partido(s)</strong></div>
+        <div><span>Fair play</span><strong>Amarilla {{ t.league_rules.fair_play.yellow }} · Roja {{ t.league_rules.fair_play.red }}</strong></div>
+        <div class="settings-summary__wide"><span>Desempate</span><strong>{{ tiebreakerText(t.league_rules) }}</strong></div>
+      </div>
+
+      <app-rules-form *ngIf="mode === 'own' && draft" [rules]="draft" [tiebreakerOptions]="t.tiebreaker_options"
+        (rulesChange)="draft = $event" />
+
+      <div class="settings-actions">
+        <p-button label="Guardar reglas" icon="pi pi-check" [loading]="saving()" [disabled]="invalid" (onClick)="save()" />
+      </div>
+    </section>
+
+    <section class="crud-card settings-card">
+      <h3 class="settings-card__title">Estatus del torneo</h3>
+      <p class="crud-hint">
+        Para terminar, archivar o reabrir el torneo usa el menú <i class="pi pi-ellipsis-v"></i> en la lista de Torneos.
+        Un torneo terminado, archivado o cancelado queda en solo lectura: no se capturan resultados ni se cambia el calendario.
+      </p>
+    </section>
+
+    <app-tournament-reports [(visible)]="reportsVisible" [tournamentId]="t.id" [tournamentName]="t.name" />
+  </ng-container>
+</div>

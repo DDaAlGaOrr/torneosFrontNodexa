@@ -58,6 +58,31 @@ export const ADMIN_ROUTES: Routes = [
           import('./features/matches/tournament-stats/tournament-stats.component').then((m) => m.TournamentStatsComponent),
       },
       {
+        path: 'torneos/:tournamentId/configuracion',
+        canActivate: [roleGuard],
+        data: { title: 'Configuración del torneo', roles: ['admin'] },
+        loadComponent: () =>
+          import('./features/settings/tournament-settings/tournament-settings.component').then((m) => m.TournamentSettingsComponent),
+      },
+      {
+        path: 'liga',
+        canActivate: [roleGuard],
+        data: { title: 'Liga y sitio público', roles: ['admin'] },
+        loadComponent: () => import('./features/settings/league-settings/league-settings.component').then((m) => m.LeagueSettingsComponent),
+      },
+      {
+        path: 'bitacora',
+        canActivate: [roleGuard],
+        data: { title: 'Bitácora', roles: ['admin'] },
+        loadComponent: () => import('./features/settings/audit-log/audit-log.component').then((m) => m.AuditLogComponent),
+      },
+      {
+        path: 'noticias',
+        canActivate: [roleGuard],
+        data: { title: 'Noticias', roles: ['admin'] },
+        loadComponent: () => import('./features/news/news.component').then((m) => m.NewsComponent),
+      },
+      {
         path: 'torneos/:tournamentId/grupos',
         canActivate: [roleGuard],
         data: { title: 'Grupos', roles: ['admin'] },

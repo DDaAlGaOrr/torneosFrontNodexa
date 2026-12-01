@@ -1,0 +1,145 @@
+<p-toast position="top-right" />
+
+<div class="crud-page">
+  <div class="crud-page__header">
+    <div>
+      <h2 class="crud-page__title">Liga y sitio público</h2>
+      <p class="crud-page__subtitle">Datos de la liga, su página pública para aficionados y las reglas que usan los torneos.</p>
+    </div>
+    <p-button label="Guardar cambios" icon="pi pi-check" [loading]="saving()" [disabled]="loading()" (onClick)="save()" />
+  </div>
+
+  <div class="crud-alert" *ngIf="error()" role="alert">
+    <span>{{ error() }}</span>
+    <button type="button" aria-label="Reintentar" (click)="load()">↻</button>
+  </div>
+  <div class="form-alert" *ngIf="formError()" role="alert">{{ formError() }}</div>
+  <p class="crud-muted" *ngIf="loading()">Cargando...</p>
+
+  <div class="crud-card league" *ngIf="org() as o">
+    <p-tabView>
+      <!-- ── General y sitio público ─────────────────────────────────────── -->
+      <p-tabPanel header="General">
+        <div class="form-grid">
+          <div class="form-grid__full">
+            <label for="l-name">Nombre de la liga</label>
+            <input pInputText id="l-name" [(ngModel)]="form.name" maxlength="150" />
+          </div>
+
+          <div class="form-grid__full public-box">
+            <div class="public-box__row">
+              <p-inputSwitch inputId="l-public" [(ngModel)]="form.public_enabled" />
+              <label for="l-public" class="public-box__label">
+                <strong>Sitio público activo</strong>
+                <small>Cualquiera con el enlace ve torneos, tablas, calendario, llaves, estadísticas y noticias. Nunca se muestran correos, teléfonos de equipos ni datos de usuarios.</small>
+              </label>
+            </div>
+            <label for="l-slug">Dirección pública</label>
+            <div class="p-inputgroup">
+              <span class="p-inputgroup-addon">{{ origin }}/</span>
+              <input pInputText id="l-slug" [(ngModel)]="form.slug" maxlength="50" placeholder="mi-liga" (ngModelChange)="form.slug = $event.toLowerCase()" />
+            </div>
+            <small class="crud-hint">Minúsculas, números y guiones. Si la cambias, el enlace anterior deja de funcionar.</small>
+            <div class="public-box__actions" *ngIf="publicUrl() as url">
+              <a pButton [href]="url" target="_blank" rel="noopener" label="Abrir sitio público" icon="pi pi-external-link" class="p-button-sm p-button-outlined"></a>
+              <p-button label="Copiar enlace" icon="pi pi-copy" size="small" [text]="true" (onClick)="copyUrl()" />
+            </div>
+          </div>
+
+          <div>
+            <label for="l-primary">Color principal</label>
+            <div class="color-field">
+              <input type="color" id="l-primary" [(ngModel)]="form.primary_color" class="crud-color-input" />
+              <input pInputText [(ngModel)]="form.primary_color" maxlength="7" aria-label="Color principal en hexadecimal" />
+            </div>
+          </div>
+          <div>
+            <label for="l-secondary">Color secundario</label>
+            <div class="color-field">
+              <input type="color" id="l-secondary" [(ngModel)]="form.secondary_color" class="crud-color-input" />
+              <input pInputText [(ngModel)]="form.secondary_color" maxlength="7" aria-label="Color secundario en hexadecimal" />
+            </div>
+          </div>
+
+          <div class="form-grid__full">
+            <label for="l-logo">Logo (enlace a la imagen)</label>
+            <div class="logo-field">
+              <input pInputText id="l-logo" [(ngModel)]="form.logo_url" maxlength="500" placeholder="https://..." />
+              <img *ngIf="form.logo_url" [src]="form.logo_url" alt="Vista previa del logo" class="logo-preview" />
+            </div>
+            <small class="crud-hint">Pega el enlace de una imagen ya publicada (por ejemplo, de tu página de Facebook o Google Drive público).</small>
+          </div>
+
+          <div class="form-grid__full">
+            <label for="l-about">Descripción de la liga (aparece en el sitio público)</label>
+            <textarea pInputTextarea id="l-about" [(ngModel)]="form.about" rows="3" maxlength="1000"></textarea>
+          </div>
+
+          <div class="form-grid__full brand-preview" [style.--brand]="form.primary_color" [style.--brand2]="form.secondary_color">
+            <span class="brand-preview__bar">
+              <img *ngIf="form.logo_url" [src]="form.logo_url" alt="" />
+              {{ form.name || 'Tu liga' }}
+            </span>
+            <span class="brand-preview__chip">Así se verá el encabezado del sitio</span>
+          </div>
+        </div>
+      </p-tabPanel>
+
+      <!-- ── Contacto y redes ────────────────────────────────────────────── -->
+      <p-tabPanel header="Contacto y redes">
+        <p class="crud-hint">Datos de contacto de la liga para el pie del sitio público. Todo es opcional.</p>
+        <div class="form-grid">
+          <div>
+            <label for="l-email">Correo de contacto</label>
+            <input pInputText id="l-email" type="email" [(ngModel)]="form.contact_email" maxlength="150" />
+          </div>
+          <div>
+            <label for="l-phone">Teléfono / WhatsApp</label>
+            <input pInputText id="l-phone" type="tel" [(ngModel)]="form.contact_phone" maxlength="30" />
+          </div>
+          <div>
+            <label for="l-fb">Facebook</label>
+            <input pInputText id="l-fb" [(ngModel)]="form.facebook_url" maxlength="300" placeholder="https://facebook.com/..." />
+          </div>
+          <div>
+            <label for="l-ig">Instagram</label>
+            <input pInputText id="l-ig" [(ngModel)]="form.instagram_url" maxlength="300" placeholder="https://instagram.com/..." />
+          </div>
+          <div class="form-grid__full">
+            <label for="l-web">Sitio web</label>
+            <input pInputText id="l-web" [(ngModel)]="form.website_url" maxlength="300" placeholder="https://..." />
+          </div>
+        </div>
+      </p-tabPanel>
+
+      <!-- ── Reglas por defecto ──────────────────────────────────────────── -->
+      <p-tabPanel header="Reglas por defecto">
+        <p class="crud-hint">
+          Las usan los torneos que no tienen reglas propias. Al guardar, esos torneos se recalculan (tabla, fair play y sanciones).
+        </p>
+        <div class="settings-modes">
+          <label class="settings-mode" [class.settings-mode--on]="rulesMode === 'system'">
+            <p-radioButton name="rmode" value="system" [ngModel]="rulesMode" (ngModelChange)="rulesMode = $event; onRulesModeChange()" />
+            <span>
+              <strong>Valores del sistema</strong>
+              <small>Victoria 3, empate 1, partido de 90 min, 1 partido de suspensión por roja.</small>
+            </span>
+          </label>
+          <label class="settings-mode" [class.settings-mode--on]="rulesMode === 'own'">
+            <p-radioButton name="rmode" value="own" [ngModel]="rulesMode" (ngModelChange)="rulesMode = $event; onRulesModeChange()" />
+            <span>
+              <strong>Reglas de la liga</strong>
+              <small>Define las reglas que aplican a todos tus torneos.</small>
+            </span>
+          </label>
+        </div>
+        <app-rules-form *ngIf="rulesMode === 'own' && rulesDraft" [rules]="rulesDraft" [tiebreakerOptions]="o.tiebreaker_options"
+          (rulesChange)="rulesDraft = $event" />
+      </p-tabPanel>
+    </p-tabView>
+
+    <div class="settings-actions">
+      <p-button label="Guardar cambios" icon="pi pi-check" [loading]="saving()" (onClick)="save()" />
+    </div>
+  </div>
+</div>

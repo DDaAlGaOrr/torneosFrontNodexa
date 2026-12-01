@@ -26,8 +26,11 @@ export interface MatchRow {
   round_order: number;
   round_type: 'group' | 'bracket';
   group_id: number | null;
+  group_name?: string | null;
   home_team_id: number | null;
   home_team: string | null;
+  home_short?: string | null;
+  away_short?: string | null;
   home_logo: string | null;
   home_color: string | null;
   away_team_id: number | null;
@@ -38,6 +41,20 @@ export interface MatchRow {
   field_name: string | null;
   maps_url: string | null;
   next_match_id: number | null;
+  /** Árbitros asignados */
+  referees: Pick<MatchReferee, 'user_id' | 'name' | 'role'>[];
+}
+
+/** Roles de árbitro (match_referees.role) */
+export const REFEREE_ROLES = ['principal', 'asistente 1', 'asistente 2', 'cuarto árbitro'];
+
+/** Partido del árbitro que choca con el que se le asigna (aviso) */
+export interface RefereeConflict {
+  id: number;
+  scheduled_local: string;
+  tournament_name: string;
+  home_team: string | null;
+  away_team: string | null;
 }
 
 /** Fila de GET /matches/assigned (partidos del árbitro) */
@@ -118,6 +135,8 @@ export interface MatchDetail {
   away_players: RosterPlayer[];
   rules: { match_duration_minutes: number; yellow_sin_bin_minutes: number; red_card_suspension_matches: number };
   can_capture: boolean;
+  /** El torneo está terminado, archivado o cancelado: solo lectura */
+  tournament_locked?: boolean;
 }
 
 export interface NewEventPayload {
@@ -236,6 +255,12 @@ export class MatchesApi {
   }
   update(tournamentId: number, matchId: number, body: MatchSchedulePatch): Observable<ApiResponse<MessageResponse>> {
     return this.http.put<ApiResponse<MessageResponse>>(`${this.url}/${tournamentId}/matches/${matchId}`, body);
+  }
+  assignReferee(tournamentId: number, matchId: number, userId: number, role: string): Observable<ApiResponse<{ conflicts: RefereeConflict[] }>> {
+    return this.http.post<ApiResponse<{ conflicts: RefereeConflict[] }>>(`${this.url}/${tournamentId}/matches/${matchId}/referees`, { user_id: userId, role });
+  }
+  removeReferee(tournamentId: number, matchId: number, userId: number): Observable<ApiResponse<MessageResponse>> {
+    return this.http.delete<ApiResponse<MessageResponse>>(`${this.url}/${tournamentId}/matches/${matchId}/referees/${userId}`);
   }
   rounds(tournamentId: number): Observable<ApiResponse<Round[]>> {
     return this.http.get<ApiResponse<Round[]>>(`${this.url}/${tournamentId}/rounds`);

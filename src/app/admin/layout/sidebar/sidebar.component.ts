@@ -48,6 +48,7 @@ export class SidebarComponent {
         { label: 'Dashboard', route: 'dashboard' },
         { label: 'Torneos', route: 'torneos' },
         { label: 'Equipos', route: 'equipos' },
+        { label: 'Noticias', route: 'noticias' },
       ],
     },
     {
@@ -79,6 +80,16 @@ export class SidebarComponent {
         { label: 'Usuarios', route: 'usuarios' },
       ],
     },
+    {
+      label: 'Configuración',
+      icon: 'settings',
+      roles: ['admin'],
+      expanded: false,
+      children: [
+        { label: 'Liga y sitio público', route: 'liga' },
+        { label: 'Bitácora', route: 'bitacora' },
+      ],
+    },
   ];
 
   /** Solo las secciones que el rol del usuario puede abrir */
@@ -101,6 +112,7 @@ export class SidebarComponent {
       league: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
       match: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
       catalog: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>`,
+      settings: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>`,
     };
     return this.sanitizer.bypassSecurityTrustHtml(icons[icon] ?? '');
   }
