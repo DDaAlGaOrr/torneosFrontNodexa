@@ -1,0 +1,26 @@
+<div class="share">
+  <button type="button" class="share__btn" [class.share__btn--compact]="compact" (click)="toggle()" [attr.aria-expanded]="open()"
+    aria-haspopup="menu" aria-label="Compartir">
+    <i class="pi pi-share-alt"></i><span *ngIf="!compact">Compartir</span>
+  </button>
+
+  <div class="share__menu" *ngIf="open()" role="menu">
+    <button *ngIf="canNativeShare" type="button" role="menuitem" (click)="nativeShare()"><i class="pi pi-mobile"></i> Compartir desde el teléfono</button>
+    <button type="button" role="menuitem" (click)="copy()"><i class="pi" [class.pi-check]="copied()" [class.pi-copy]="!copied()"></i>
+      {{ copied() ? '¡Enlace copiado!' : 'Copiar enlace' }}</button>
+    <a role="menuitem" [href]="whatsapp" target="_blank" rel="noopener"><i class="pi pi-whatsapp"></i> WhatsApp</a>
+    <a role="menuitem" [href]="facebook" target="_blank" rel="noopener"><i class="pi pi-facebook"></i> Facebook</a>
+    <button type="button" role="menuitem" (click)="showQr()"><i class="pi pi-qrcode"></i> Código QR</button>
+  </div>
+</div>
+
+<div class="qr" *ngIf="qrVisible()" role="dialog" aria-modal="true" aria-label="Código QR" (click)="qrVisible.set(false)">
+  <div class="qr__box" (click)="$event.stopPropagation()">
+    <button type="button" class="qr__close" aria-label="Cerrar" (click)="qrVisible.set(false)"><i class="pi pi-times"></i></button>
+    <h3>Escanea para abrir</h3>
+    <img *ngIf="qrData(); else qrLoading" [src]="qrData()!" alt="Código QR de esta página" width="260" height="260" />
+    <ng-template #qrLoading><p>Generando…</p></ng-template>
+    <p class="qr__link">{{ link }}</p>
+    <a *ngIf="qrData()" class="qr__download" [href]="qrData()!" download="codigo-qr.png"><i class="pi pi-download"></i> Descargar imagen</a>
+  </div>
+</div>

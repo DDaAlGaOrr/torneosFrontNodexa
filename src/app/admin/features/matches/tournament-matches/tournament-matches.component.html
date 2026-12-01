@@ -1,3 +1,5 @@
+<p-toast position="top-right" />
+
 <div class="crud-page">
   <a class="crud-back" routerLink="/admin/torneos"><i class="pi pi-arrow-left"></i> Volver a torneos</a>
 
@@ -7,6 +9,7 @@
       <p class="crud-page__subtitle">
         {{ counts().total }} partidos · {{ counts().finished }} finalizados
         <ng-container *ngIf="counts().live"> · <span class="match-live">{{ counts().live }} en juego</span></ng-container>
+        <ng-container *ngIf="counts().withoutReferee"> · {{ counts().withoutReferee }} sin árbitro</ng-container>
       </p>
     </div>
     <div class="flex flex-wrap gap-2">
@@ -16,7 +19,8 @@
       <a *ngIf="tournament()?.format !== 'league'" pButton label="Eliminatoria" icon="pi pi-sitemap" class="p-button-outlined"
         [routerLink]="['/admin/torneos', tournamentId, 'llaves']"></a>
       <a pButton label="Estadísticas" icon="pi pi-chart-bar" class="p-button-outlined" [routerLink]="['/admin/torneos', tournamentId, 'estadisticas']"></a>
-      <p-button label="Actualizar" icon="pi pi-refresh" [outlined]="true" (onClick)="load()" />
+      <p-button label="Reportes" icon="pi pi-download" [outlined]="true" (onClick)="reportsVisible = true" />
+      <p-button icon="pi pi-refresh" [outlined]="true" pTooltip="Actualizar" ariaLabel="Actualizar" (onClick)="load()" />
     </div>
   </div>
 
@@ -25,9 +29,16 @@
     <button type="button" aria-label="Reintentar" (click)="load()">↻</button>
   </div>
 
+  <div class="locked-banner" *ngIf="locked()" role="status">
+    <i class="pi pi-lock"></i>
+    <span>Este torneo está cerrado ({{ tournament()?.status === 'finished' ? 'terminado' : tournament()?.status === 'archived' ? 'archivado' : 'cancelado' }}).
+      Se puede consultar, pero no capturar resultados ni cambiar árbitros. Reábrelo desde Torneos para hacer cambios.</span>
+  </div>
+
   <div class="crud-card">
     <p-table #dt [value]="filtered()" [loading]="loading()" [paginator]="true" [rows]="25" [rowsPerPageOptions]="[25, 50, 100]"
-      [globalFilterFields]="['home_team', 'away_team', 'round_name', 'field_name']" responsiveLayout="scroll" dataKey="id">
+      [globalFilterFields]="['home_team', 'away_team', 'round_name', 'field_name']" responsiveLayout="scroll" dataKey="id"
+      [(selection)]="selected">
       <ng-template pTemplate="caption">
         <div class="crud-toolbar">
           <span class="p-input-icon-left crud-search">
@@ -37,17 +48,25 @@
           </span>
           <p-dropdown [options]="statusOptions" optionLabel="label" optionValue="value" [(ngModel)]="statusFilter"
             placeholder="Todos los estatus" [showClear]="true" />
+          <label class="toolbar-check">
+            <input type="checkbox" [(ngModel)]="onlyWithoutReferee" /> Solo sin árbitro
+          </label>
+          <p-button *ngIf="!locked()" label="Asignar árbitro a seleccionados" icon="pi pi-flag" [outlined]="true"
+            [disabled]="!selected.length" (onClick)="openReferees(selected)"
+            [badge]="selected.length ? '' + selected.length : ''" />
         </div>
       </ng-template>
 
       <ng-template pTemplate="header">
         <tr>
+          <th style="width: 3rem" *ngIf="!locked()"><p-tableHeaderCheckbox /></th>
           <th pSortableColumn="round_order">Jornada <p-sortIcon field="round_order" /></th>
           <th class="match-col-team">Local</th>
           <th class="match-col-score">Marcador</th>
           <th class="match-col-team">Visitante</th>
           <th pSortableColumn="scheduled_at">Fecha <p-sortIcon field="scheduled_at" /></th>
           <th>Cancha</th>
+          <th>Árbitros</th>
           <th pSortableColumn="status">Estatus <p-sortIcon field="status" /></th>
           <th class="crud-end">Acciones</th>
         </tr>
@@ -55,6 +74,7 @@
 
       <ng-template pTemplate="body" let-m>
         <tr>
+          <td *ngIf="!locked()"><p-tableCheckbox [value]="m" [disabled]="!canReferee(m)" /></td>
           <td class="crud-muted">{{ m.round_name }}</td>
           <td class="match-col-team crud-strong">
             <span class="crud-swatch" [style.background]="m.home_color || '#d1d5db'"></span>{{ m.home_team || 'Por definir' }}
@@ -69,12 +89,21 @@
           </td>
           <td class="crud-muted">{{ m.scheduled_at ? (m.scheduled_at | date: 'EEE dd MMM, HH:mm') : 'Sin fecha' }}</td>
           <td class="crud-muted">{{ m.field_name || '—' }}</td>
+          <td>
+            <span *ngIf="m.referees.length; else noRef" class="ref-names">{{ refereeNames(m) }}</span>
+            <ng-template #noRef>
+              <p-tag *ngIf="canReferee(m) && m.home_team_id; else dash" value="Sin árbitro" severity="warning" />
+              <ng-template #dash><span class="crud-muted">—</span></ng-template>
+            </ng-template>
+          </td>
           <td><p-tag [value]="statusLabel(m.status)" [severity]="statusSeverity(m.status)" /></td>
           <td>
             <div class="crud-actions">
-              <a pButton class="p-button-sm" [class.p-button-outlined]="m.status === 'finished'"
+              <p-button *ngIf="canReferee(m)" icon="pi pi-flag" [rounded]="true" [text]="true" pTooltip="Árbitros"
+                tooltipPosition="top" ariaLabel="Árbitros" (onClick)="openReferees([m])" />
+              <a pButton class="p-button-sm" [class.p-button-outlined]="m.status === 'finished' || locked()"
                 [routerLink]="['/admin/torneos', tournamentId, 'partidos', m.id]"
-                [label]="m.status === 'finished' ? 'Ver' : 'Capturar'" icon="pi pi-pencil"></a>
+                [label]="m.status === 'finished' || locked() ? 'Ver' : 'Capturar'" [icon]="m.status === 'finished' || locked() ? 'pi pi-eye' : 'pi pi-pencil'"></a>
             </div>
           </td>
         </tr>
@@ -82,11 +111,65 @@
 
       <ng-template pTemplate="emptymessage">
         <tr>
-          <td colspan="8" class="crud-table__empty">
-            <p>{{ loading() ? 'Cargando...' : 'Este torneo todavía no tiene partidos.' }}</p>
+          <td colspan="10" class="crud-table__empty">
+            <p>{{ loading() ? 'Cargando...' : 'No hay partidos con estos filtros.' }}</p>
           </td>
         </tr>
       </ng-template>
     </p-table>
   </div>
 </div>
+
+<!-- ══ Diálogo: árbitros ═════════════════════════════════════════════════════ -->
+<p-dialog [(visible)]="refVisible" [header]="refMatches().length > 1 ? 'Asignar árbitro a ' + refMatches().length + ' partidos' : 'Árbitros del partido'"
+  [modal]="true" [style]="{ width: '540px' }" [breakpoints]="{ '575px': '95vw' }">
+  <ng-container *ngIf="refMatches().length === 1">
+    <p class="ref-match">
+      <strong>{{ matchLabel(refMatches()[0]) }}</strong>
+      <span class="crud-muted"> · {{ refMatches()[0].round_name }}
+        <ng-container *ngIf="refMatches()[0].scheduled_local"> · {{ refMatches()[0].scheduled_local }}</ng-container></span>
+    </p>
+    <ul class="ref-list" *ngIf="refCurrent().length; else noneYet">
+      <li *ngFor="let r of refCurrent()">
+        <i class="pi pi-flag"></i>
+        <span class="ref-list__name">{{ r.name }}</span>
+        <p-tag [value]="r.role" severity="info" />
+        <p-button icon="pi pi-times" [rounded]="true" [text]="true" severity="danger" size="small" ariaLabel="Quitar árbitro"
+          pTooltip="Quitar" [disabled]="busy()" (onClick)="unassign(r.user_id)" />
+      </li>
+    </ul>
+    <ng-template #noneYet><p class="crud-muted">Este partido todavía no tiene árbitro.</p></ng-template>
+  </ng-container>
+
+  <p class="crud-hint" *ngIf="refMatches().length > 1">
+    Se asignará el mismo árbitro con el mismo rol a los partidos seleccionados. Si ya estaba asignado, solo cambia su rol.
+  </p>
+
+  <div class="form-grid ref-form">
+    <div>
+      <label for="ref-user">Árbitro</label>
+      <p-dropdown inputId="ref-user" [options]="activeReferees()" optionLabel="name" optionValue="id" [(ngModel)]="refUserId"
+        [filter]="true" filterBy="name" placeholder="Selecciona" appendTo="body"
+        emptyMessage="No hay árbitros activos. Créalos en Usuarios." />
+    </div>
+    <div>
+      <label for="ref-role">Rol</label>
+      <p-dropdown inputId="ref-role" [options]="roleOptions" optionLabel="label" optionValue="value" [(ngModel)]="refRole" appendTo="body" />
+    </div>
+  </div>
+
+  <div class="ref-conflicts" *ngIf="conflicts().length" role="alert">
+    <strong><i class="pi pi-exclamation-triangle"></i> Ojo: el árbitro ya tiene partido a esa hora</strong>
+    <ul>
+      <li *ngFor="let c of conflicts()">{{ c.scheduled_local }} · {{ c.home_team || 'Por definir' }} vs {{ c.away_team || 'Por definir' }} ({{ c.tournament_name }})</li>
+    </ul>
+    <small class="crud-muted">La asignación se guardó; cámbiala si no puede cubrir ambos partidos.</small>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <p-button label="Cerrar" [text]="true" (onClick)="refVisible = false" />
+    <p-button label="Asignar" icon="pi pi-check" [disabled]="!refUserId || busy()" [loading]="busy()" (onClick)="assign()" />
+  </ng-template>
+</p-dialog>
+
+<app-tournament-reports [(visible)]="reportsVisible" [tournamentId]="tournamentId" [tournamentName]="tournament()?.name ?? ''" />

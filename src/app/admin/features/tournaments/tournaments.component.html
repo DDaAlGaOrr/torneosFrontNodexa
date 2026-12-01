@@ -1,5 +1,6 @@
 <p-toast position="top-right" />
 <p-confirmDialog />
+<p-menu #rowMenu [model]="menuItems" [popup]="true" appendTo="body" />
 
 <div class="crud-page">
   <div class="crud-page__header">
@@ -18,7 +19,7 @@
   <div class="crud-card">
     <p-table
       #dt
-      [value]="items()"
+      [value]="visibleItems()"
       [loading]="loading()"
       [paginator]="true"
       [rows]="10"
@@ -36,6 +37,10 @@
             <input pInputText type="text" placeholder="Buscar por nombre, deporte o categoría..."
               (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
           </span>
+          <label class="tournaments__archived" *ngIf="archivedCount()">
+            <input type="checkbox" [checked]="showArchived()" (change)="showArchived.set($any($event.target).checked)" />
+            Mostrar archivados ({{ archivedCount() }})
+          </label>
         </div>
       </ng-template>
 
@@ -91,8 +96,8 @@
                 ariaLabel="Equipos inscritos" (onClick)="openEnrollments(t)" />
               <p-button icon="pi pi-pencil" [rounded]="true" [text]="true" pTooltip="Editar" tooltipPosition="top"
                 ariaLabel="Editar" (onClick)="openEdit(t)" />
-              <p-button icon="pi pi-trash" [rounded]="true" [text]="true" severity="danger" pTooltip="Eliminar"
-                tooltipPosition="top" ariaLabel="Eliminar" (onClick)="remove(t)" />
+              <p-button icon="pi pi-ellipsis-v" [rounded]="true" [text]="true" pTooltip="Más acciones" tooltipPosition="top"
+                ariaLabel="Más acciones" (onClick)="openMenu($event, rowMenu, t)" />
             </div>
           </td>
         </tr>
@@ -162,11 +167,9 @@
     </div>
     <small class="field-error form-grid__full" *ngIf="form.hasError('dateRange')">La fecha de fin no puede ser anterior a la de inicio.</small>
 
-    <div class="form-grid__full" *ngIf="editing()">
-      <label for="t-status">Estatus</label>
-      <p-dropdown inputId="t-status" [options]="statuses" optionLabel="label" optionValue="value" formControlName="status"
-        appendTo="body" />
-    </div>
+    <p class="crud-hint form-grid__full" *ngIf="editing()">
+      El estatus (terminar, archivar, reabrir) y las reglas de puntos se cambian desde el menú <i class="pi pi-ellipsis-v"></i> del torneo.
+    </p>
 
     <div class="form-grid__full">
       <label for="t-desc">Descripción (opcional)</label>
@@ -226,3 +229,5 @@
     </ng-template>
   </p-table>
 </p-dialog>
+
+<app-tournament-reports *ngIf="reportsTournament() as rt" [(visible)]="reportsVisible" [tournamentId]="rt.id" [tournamentName]="rt.name" />

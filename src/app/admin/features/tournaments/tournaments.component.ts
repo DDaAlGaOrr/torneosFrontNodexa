@@ -8,8 +8,12 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { ConfirmationService, MessageService } from 'primeng/api';
+import { Router, RouterLink } from '@angular/router';
+import { ConfirmationService, MenuItem, MessageService } from 'primeng/api';
+import { Menu, MenuModule } from 'primeng/menu';
+import { HttpErrorResponse } from '@angular/common/http';
+import { OrganizationApi } from '../../../core/api/organization.api';
+import { TournamentReportsComponent } from '../matches/tournament-reports/tournament-reports.component';
 import { ButtonModule } from 'primeng/button';
 import { CalendarModule } from 'primeng/calendar';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -87,6 +91,8 @@ const SEVERITY: Record<TournamentStatus, string | undefined> = {
     ToastModule,
     ConfirmDialogModule,
     TooltipModule,
+    MenuModule,
+    TournamentReportsComponent,
   ],
   providers: [MessageService, ConfirmationService],
   templateUrl: './tournaments.component.html',
@@ -100,8 +106,21 @@ export class TournamentsComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly toast = inject(MessageService);
   private readonly confirm = inject(ConfirmationService);
+  private readonly orgApi = inject(OrganizationApi);
+  private readonly router = inject(Router);
 
   items = signal<Tournament[]>([]);
+  /** Los archivados se ocultan salvo que se pidan */
+  showArchived = signal(false);
+  archivedCount = computed(() => this.items().filter((t) => t.status === 'archived').length);
+  visibleItems = computed(() => (this.showArchived() ? this.items() : this.items().filter((t) => t.status !== 'archived')));
+  /** Dirección pública de la liga (para "Ver en el sitio público") */
+  leagueSlug = signal<string | null>(null);
+
+  // ── Menú de acciones y reportes ───────────────────────────────────────────
+  menuItems: MenuItem[] = [];
+  reportsVisible = false;
+  reportsTournament = signal<Tournament | null>(null);
   sports = signal<Sport[]>([]);
   categories = signal<Category[]>([]);
   teams = signal<Team[]>([]);
@@ -164,6 +183,102 @@ export class TournamentsComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
+    this.orgApi.get().subscribe({ next: (res) => this.leagueSlug.set(res.data.slug), error: () => this.leagueSlug.set(null) });
+  }
+
+  // ── Menú de cada torneo: reglas, reportes, sitio público y estatus ────────
+  openMenu(event: Event, menu: Menu, t: Tournament): void {
+    const items: MenuItem[] = [
+      { label: 'Reglas y configuración', icon: 'pi pi-sliders-h', command: () => this.router.navigate(['/admin/torneos', t.id, 'configuracion']) },
+      { label: 'Reportes (Excel)', icon: 'pi pi-download', command: () => this.openReports(t) },
+    ];
+    const slug = this.leagueSlug();
+    if (slug && t.status !== 'archived' && t.status !== 'cancelled') {
+      items.push({ label: 'Ver en el sitio público', icon: 'pi pi-external-link', url: `/${slug}/torneo/${t.id}`, target: '_blank' });
+    }
+    items.push({ separator: true });
+
+    if (t.status === 'finished' || t.status === 'cancelled' || t.status === 'archived') {
+      items.push({ label: 'Reabrir torneo', icon: 'pi pi-lock-open', command: () => this.setStatus(t, 'in_progress') });
+    }
+    if (t.status === 'finished' || t.status === 'cancelled') {
+      items.push({ label: 'Archivar', icon: 'pi pi-inbox', command: () => this.setStatus(t, 'archived') });
+    }
+    if (!['finished', 'cancelled', 'archived'].includes(t.status)) {
+      items.push({ label: 'Terminar torneo', icon: 'pi pi-flag-fill', command: () => this.setStatus(t, 'finished') });
+      items.push({ label: 'Cancelar torneo', icon: 'pi pi-ban', command: () => this.setStatus(t, 'cancelled') });
+    }
+    items.push({ separator: true }, { label: 'Eliminar', icon: 'pi pi-trash', styleClass: 'menu-danger', command: () => this.remove(t) });
+    this.menuItems = items;
+    menu.toggle(event);
+  }
+
+  openReports(t: Tournament): void {
+    this.reportsTournament.set(t);
+    this.reportsVisible = true;
+  }
+
+  private readonly STATUS_TEXT: Partial<Record<TournamentStatus, { header: string; message: string; ok: string }>> = {
+    finished: {
+      header: 'Terminar torneo',
+      message: 'El torneo quedará cerrado: no se podrán capturar resultados ni cambiar el calendario hasta reabrirlo. ¿Continuar?',
+      ok: 'Torneo terminado',
+    },
+    cancelled: {
+      header: 'Cancelar torneo',
+      message: 'El torneo quedará cancelado y cerrado a cambios. Sus datos se conservan. ¿Continuar?',
+      ok: 'Torneo cancelado',
+    },
+    archived: {
+      header: 'Archivar torneo',
+      message: 'El torneo se ocultará de la lista, del Dashboard y del sitio público. Podrás verlo con "Mostrar archivados" y reabrirlo. ¿Continuar?',
+      ok: 'Torneo archivado',
+    },
+    in_progress: {
+      header: 'Reabrir torneo',
+      message: 'El torneo vuelve a "En juego" y se podrán capturar resultados y cambiar el calendario. ¿Continuar?',
+      ok: 'Torneo reabierto',
+    },
+  };
+
+  setStatus(t: Tournament, status: TournamentStatus, force = false): void {
+    const text = this.STATUS_TEXT[status]!;
+    const run = () =>
+      this.api.changeStatus(t.id, status, force).subscribe({
+        next: () => {
+          this.toast.add({ severity: 'success', summary: text.ok, detail: t.name });
+          this.reloadTournaments();
+        },
+        error: (err: HttpErrorResponse) => {
+          // Terminar con partidos sin jugar: se pide confirmación extra
+          if (err.status === 409 && err.error?.data?.pending) {
+            this.confirm.confirm({
+              header: 'Hay partidos sin jugar',
+              message: `${apiErrorMessage(err)} Los partidos pendientes se quedan como están.`,
+              icon: 'pi pi-exclamation-triangle',
+              acceptLabel: 'Terminar de todos modos',
+              rejectLabel: 'Cancelar',
+              rejectButtonStyleClass: 'p-button-text',
+              accept: () => setTimeout(() => this.setStatus(t, status, true)),
+            });
+            return;
+          }
+          this.toast.add({ severity: 'error', summary: 'No se pudo cambiar el estatus', detail: apiErrorMessage(err), life: 7000 });
+        },
+      });
+    if (force) {
+      run();
+      return;
+    }
+    this.confirm.confirm({
+      header: text.header,
+      message: text.message,
+      icon: 'pi pi-question-circle',
+      acceptLabel: 'Sí, continuar',
+      rejectLabel: 'Cancelar',
+      rejectButtonStyleClass: 'p-button-text',
+      accept: run,
+    });
   }
 
   load(): void {
@@ -252,9 +367,7 @@ export class TournamentsComponent implements OnInit {
     this.saving.set(true);
     this.formError.set('');
 
-    const request: Observable<unknown> = current
-      ? this.api.update(current.id, { ...payload, status: v.status ?? current.status })
-      : this.api.create(payload);
+    const request: Observable<unknown> = current ? this.api.update(current.id, payload) : this.api.create(payload);
 
     request.subscribe({
       next: () => {

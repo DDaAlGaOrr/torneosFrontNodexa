@@ -1,0 +1,119 @@
+<p-toast position="top-right" />
+<p-confirmDialog />
+
+<div class="crud-page">
+  <div class="crud-page__header">
+    <div>
+      <h2 class="crud-page__title">Noticias</h2>
+      <p class="crud-page__subtitle">Avisos y crónicas para la portada del sitio público de la liga.</p>
+    </div>
+    <p-button label="Nueva noticia" icon="pi pi-plus" (onClick)="openCreate()" />
+  </div>
+
+  <div class="crud-alert" *ngIf="error()" role="alert">
+    <span>{{ error() }}</span>
+    <button type="button" aria-label="Reintentar" (click)="load()">↻</button>
+  </div>
+
+  <div class="news-hint" *ngIf="!loading() && !slug()">
+    <i class="pi pi-info-circle"></i>
+    El sitio público está apagado o la liga no tiene dirección pública: las noticias publicadas no se verán hasta activarlo en
+    <strong>Configuración → Liga y sitio público</strong>.
+  </div>
+
+  <div class="crud-card">
+    <p-table #dt [value]="items()" [loading]="loading()" [paginator]="true" [rows]="10" [globalFilterFields]="['title', 'tournament_name']"
+      responsiveLayout="scroll" dataKey="id">
+      <ng-template pTemplate="caption">
+        <div class="crud-toolbar">
+          <span class="p-input-icon-left crud-search">
+            <i class="pi pi-search"></i>
+            <input pInputText type="text" placeholder="Buscar por título o torneo..." (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+          </span>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Noticia</th>
+          <th>Torneo</th>
+          <th>Estatus</th>
+          <th>Publicada</th>
+          <th class="crud-end">Acciones</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-n>
+        <tr>
+          <td>
+            <div class="news-title">
+              <i class="pi pi-thumbtack news-pin" *ngIf="n.pinned" pTooltip="Fijada arriba en la portada"></i>
+              <span class="crud-strong">{{ n.title }}</span>
+            </div>
+            <small class="crud-muted" *ngIf="n.summary">{{ n.summary | slice: 0 : 90 }}{{ n.summary.length > 90 ? '…' : '' }}</small>
+          </td>
+          <td class="crud-muted">{{ n.tournament_name || 'General' }}</td>
+          <td><p-tag [value]="n.status === 'published' ? 'Publicada' : 'Borrador'" [severity]="n.status === 'published' ? 'success' : 'warning'" /></td>
+          <td class="crud-muted">{{ n.published_at || '—' }}</td>
+          <td>
+            <div class="crud-actions">
+              <a *ngIf="publicLink(n) as link" pButton icon="pi pi-external-link" class="p-button-rounded p-button-text" [href]="link" target="_blank"
+                rel="noopener" pTooltip="Ver en el sitio" aria-label="Ver en el sitio"></a>
+              <p-button [icon]="n.status === 'published' ? 'pi pi-eye-slash' : 'pi pi-send'" [rounded]="true" [text]="true"
+                [pTooltip]="n.status === 'published' ? 'Retirar del sitio' : 'Publicar'" [ariaLabel]="n.status === 'published' ? 'Retirar' : 'Publicar'"
+                (onClick)="togglePublish(n)" />
+              <p-button icon="pi pi-pencil" [rounded]="true" [text]="true" pTooltip="Editar" ariaLabel="Editar" (onClick)="openEdit(n)" />
+              <p-button icon="pi pi-trash" [rounded]="true" [text]="true" severity="danger" pTooltip="Eliminar" ariaLabel="Eliminar" (onClick)="remove(n)" />
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr><td colspan="5" class="crud-table__empty"><p>{{ loading() ? 'Cargando...' : 'Aún no hay noticias. Crea la primera con "Nueva noticia".' }}</p></td></tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
+
+<p-dialog [(visible)]="dialogVisible" [modal]="true" [style]="{ width: '720px', maxWidth: '95vw' }" [header]="editing() ? 'Editar noticia' : 'Nueva noticia'">
+  <form [formGroup]="form" class="form-grid" novalidate>
+    <div class="form-grid__full">
+      <label for="n-title">Título</label>
+      <input pInputText id="n-title" formControlName="title" maxlength="200" placeholder="Ej. Arranca la Copa Primavera 2026" />
+      <small class="field-error" *ngIf="fieldInvalid('title')">Escribe un título de 3 a 200 caracteres.</small>
+    </div>
+    <div class="form-grid__full">
+      <label for="n-summary">Resumen (opcional)</label>
+      <input pInputText id="n-summary" formControlName="summary" maxlength="300" placeholder="Una línea que aparece en la portada" />
+    </div>
+    <div class="form-grid__full">
+      <label for="n-body">Contenido</label>
+      <textarea pInputTextarea id="n-body" formControlName="body" rows="10" maxlength="20000"
+        placeholder="Escribe la noticia. Deja una línea en blanco entre párrafos."></textarea>
+      <small class="field-error" *ngIf="fieldInvalid('body')">El contenido es obligatorio.</small>
+      <small class="crud-hint">{{ form.controls.body.value.length | number }} / 20,000 caracteres</small>
+    </div>
+    <div>
+      <label for="n-tournament">Torneo (opcional)</label>
+      <p-dropdown inputId="n-tournament" [options]="tournaments()" optionLabel="name" optionValue="id" formControlName="tournament_id"
+        placeholder="General de la liga" [showClear]="true" appendTo="body" />
+    </div>
+    <div class="news-pinned">
+      <p-checkbox formControlName="pinned" [binary]="true" inputId="n-pinned" />
+      <label for="n-pinned">Fijar arriba en la portada</label>
+    </div>
+    <div class="form-grid__full">
+      <label for="n-image">Imagen (enlace, opcional)</label>
+      <div class="news-image">
+        <input pInputText id="n-image" formControlName="image_url" maxlength="500" placeholder="https://..." />
+        <img *ngIf="form.controls.image_url.value && form.controls.image_url.valid" [src]="form.controls.image_url.value" alt="Vista previa" />
+      </div>
+      <small class="field-error" *ngIf="fieldInvalid('image_url')">El enlace debe empezar con http:// o https://</small>
+    </div>
+  </form>
+  <div class="form-alert" *ngIf="formError()" role="alert">{{ formError() }}</div>
+
+  <ng-template pTemplate="footer">
+    <p-button label="Cancelar" [text]="true" (onClick)="dialogVisible = false" />
+    <p-button label="Guardar borrador" icon="pi pi-save" [outlined]="true" [loading]="saving()" (onClick)="save('draft')" />
+    <p-button label="Publicar" icon="pi pi-send" [loading]="saving()" (onClick)="save('published')" />
+  </ng-template>
+</p-dialog>

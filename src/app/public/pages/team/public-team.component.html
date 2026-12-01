@@ -1,0 +1,65 @@
+<div class="pub-wrap">
+  <div class="pub-card pub-empty" *ngIf="error()">{{ error() }} <a [routerLink]="['/', slug()]">Volver al inicio</a></div>
+  <div class="pub-skeleton" *ngIf="!data() && !error()"></div>
+
+  <ng-container *ngIf="data() as d">
+    <header class="hero pub-card" [style.--team]="d.team.primary_color || '#9ca3af'">
+      <app-team-badge [name]="d.team.name" [short]="d.team.short_name" [color]="d.team.primary_color" [logo]="d.team.logo_url" [size]="72" />
+      <div class="hero__info">
+        <h1>{{ d.team.name }}</h1>
+        <p>{{ d.team.category_name || 'Categoría libre' }} · {{ d.players.length }} jugadores</p>
+        <div class="hero__tournaments">
+          <a *ngFor="let t of d.tournaments" class="pub-pill pub-pill--brand" [routerLink]="['/', slug(), 'torneo', t.id]">{{ t.name }}</a>
+        </div>
+      </div>
+      <app-share [text]="d.team.name" [compact]="true" />
+    </header>
+
+    <div class="kpis" *ngIf="totals().PJ">
+      <div class="kpi pub-card"><strong>{{ totals().PJ }}</strong><span>Jugados</span></div>
+      <div class="kpi pub-card"><strong>{{ totals().PG }}</strong><span>Ganados</span></div>
+      <div class="kpi pub-card"><strong>{{ totals().PE }}</strong><span>Empatados</span></div>
+      <div class="kpi pub-card"><strong>{{ totals().PP }}</strong><span>Perdidos</span></div>
+      <div class="kpi pub-card"><strong>{{ totals().GF }}</strong><span>Goles a favor</span></div>
+      <div class="kpi pub-card"><strong>{{ totals().GC }}</strong><span>Goles en contra</span></div>
+    </div>
+
+    <section class="pub-section">
+      <div class="pub-section__head"><h2>Plantilla</h2></div>
+      <div class="pub-card pub-table-wrap">
+        <table class="pub-table">
+          <thead><tr><th>Núm.</th><th class="left">Jugador</th><th class="left hide-sm">Posición</th><th>⚽</th><th>Asist.</th><th>🟨</th><th>🟥</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let p of d.players">
+              <td class="num">{{ p.jersey_number || '—' }}</td>
+              <td class="left">
+                <a [routerLink]="['/', slug(), 'jugador', p.id]">{{ p.name }}</a>
+                <span class="captain" *ngIf="p.is_captain" title="Capitán">C</span>
+              </td>
+              <td class="left hide-sm muted">{{ p.position || '—' }}</td>
+              <td class="strong">{{ p.goals }}</td><td>{{ p.assists }}</td><td>{{ p.yellow_cards }}</td><td>{{ p.red_cards }}</td>
+            </tr>
+            <tr *ngIf="!d.players.length"><td colspan="7" class="pub-empty">El equipo aún no registra jugadores.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="two-cols">
+      <section class="pub-section">
+        <div class="pub-section__head"><h2>Próximos partidos</h2></div>
+        <div class="stack" *ngIf="upcoming().length; else noneUpcoming">
+          <app-pub-match *ngFor="let m of upcoming()" [match]="m" [slug]="slug()" [showTournament]="d.tournaments.length > 1" />
+        </div>
+        <ng-template #noneUpcoming><div class="pub-card pub-empty">Sin partidos programados.</div></ng-template>
+      </section>
+      <section class="pub-section">
+        <div class="pub-section__head"><h2>Resultados</h2></div>
+        <div class="stack" *ngIf="played().length; else nonePlayed">
+          <app-pub-match *ngFor="let m of played()" [match]="m" [slug]="slug()" [showTournament]="d.tournaments.length > 1" />
+        </div>
+        <ng-template #nonePlayed><div class="pub-card pub-empty">Todavía no juega partidos.</div></ng-template>
+      </section>
+    </div>
+  </ng-container>
+</div>

@@ -1,0 +1,56 @@
+<div class="pub-wrap">
+  <div class="pub-card pub-empty" *ngIf="error()">{{ error() }} <a [routerLink]="['/', slug()]">Volver al inicio</a></div>
+  <div class="pub-skeleton" *ngIf="!data() && !error()"></div>
+
+  <ng-container *ngIf="data() as d">
+    <header class="hero pub-card" [style.--team]="d.player.team_color || '#9ca3af'">
+      <div class="jersey" [style.color]="contrast(d.player.team_color)">{{ d.player.jersey_number || '–' }}</div>
+      <div class="hero__info">
+        <h1>{{ d.player.name }} <span class="captain" *ngIf="d.player.is_captain" title="Capitán">C</span></h1>
+        <p>
+          {{ d.player.position || 'Jugador' }} ·
+          <a [routerLink]="['/', slug(), 'equipo', d.player.team_id]">{{ d.player.team_name }}</a>
+        </p>
+      </div>
+      <app-share [text]="d.player.name" [compact]="true" />
+    </header>
+
+    <div class="kpis">
+      <div class="kpi pub-card"><strong>{{ d.totals.goals }}</strong><span>Goles</span></div>
+      <div class="kpi pub-card"><strong>{{ d.totals.assists }}</strong><span>Asistencias</span></div>
+      <div class="kpi pub-card"><strong>{{ d.totals.yellow_cards }}</strong><span>Amarillas</span></div>
+      <div class="kpi pub-card"><strong>{{ d.totals.red_cards }}</strong><span>Rojas</span></div>
+    </div>
+
+    <section class="pub-section" *ngIf="d.tournaments.length">
+      <div class="pub-section__head"><h2>Por torneo</h2></div>
+      <div class="pub-card pub-table-wrap">
+        <table class="pub-table">
+          <thead><tr><th class="left">Torneo</th><th>⚽</th><th>Asist.</th><th>🟨</th><th>🟥</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let t of d.tournaments">
+              <td class="left"><a [routerLink]="['/', slug(), 'torneo', t.tournament_id]">{{ t.tournament_name }}</a></td>
+              <td class="strong">{{ t.goals }}</td><td>{{ t.assists }}</td><td>{{ t.yellow_cards }}</td><td>{{ t.red_cards }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="pub-section">
+      <div class="pub-section__head"><h2>Cronología</h2></div>
+      <ol class="timeline pub-card" *ngIf="d.events.length; else noEvents">
+        <li *ngFor="let e of d.events">
+          <span class="timeline__icon">{{ eventText(e.event_type, e.as_assist).icon }}</span>
+          <div>
+            <strong>{{ eventText(e.event_type, e.as_assist).label }}<ng-container *ngIf="e.minute !== null"> · {{ e.minute }}'</ng-container></strong>
+            <small>vs {{ e.rival_name || 'Por definir' }} · {{ e.round_name }} · {{ dayLabel(e.scheduled_local) }}
+              <ng-container *ngIf="e.match_status === 'finished'"> · {{ e.is_home ? e.score_home + '-' + e.score_away : e.score_away + '-' + e.score_home }}</ng-container>
+            </small>
+          </div>
+        </li>
+      </ol>
+      <ng-template #noEvents><div class="pub-card pub-empty">Aún no registra goles ni tarjetas.</div></ng-template>
+    </section>
+  </ng-container>
+</div>

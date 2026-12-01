@@ -12,6 +12,11 @@
   <p class="crud-muted" *ngIf="loading()">Cargando partido...</p>
 
   <ng-container *ngIf="match() as m">
+    <div class="locked-banner" *ngIf="detail()!.tournament_locked" role="status">
+      <i class="pi pi-lock"></i>
+      <span>El torneo está cerrado: este partido se puede consultar, pero no modificar. Reábrelo desde Torneos para hacer cambios.</span>
+    </div>
+
     <!-- ══ Marcador ═════════════════════════════════════════════════════════ -->
     <section class="crud-card scoreboard">
       <div class="scoreboard__meta">
@@ -51,7 +56,7 @@
           <p-button label="Finalizar partido" icon="pi pi-check-circle" severity="success" [disabled]="busy() || !m.home_team_id || !m.away_team_id"
             (onClick)="openFinish()" />
         </ng-container>
-        <p-button *ngIf="isAdmin && m.status === 'finished'" label="Reabrir para corregir" icon="pi pi-undo" [outlined]="true"
+        <p-button *ngIf="isAdmin && m.status === 'finished' && !detail()!.tournament_locked" label="Reabrir para corregir" icon="pi pi-undo" [outlined]="true"
           [disabled]="busy()" (onClick)="reopen()" />
         <span class="crud-muted" *ngIf="!detail()!.can_capture && live()">Solo los árbitros asignados o un administrador pueden capturar.</span>
       </div>

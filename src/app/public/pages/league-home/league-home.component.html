@@ -1,0 +1,88 @@
+<div class="pub-wrap">
+  <ng-container *ngIf="home() as h; else loading">
+    <!-- ══ En vivo ════════════════════════════════════════════════════════ -->
+    <section class="live" *ngIf="h.live.length">
+      <div class="pub-section__head">
+        <h2><span class="pub-pill pub-pill--live"><span class="live__dot"></span> En vivo</span></h2>
+      </div>
+      <div class="pub-grid">
+        <app-pub-match *ngFor="let m of h.live" [match]="m" [slug]="slug()" [showTournament]="true" />
+      </div>
+    </section>
+
+    <!-- ══ Torneos ════════════════════════════════════════════════════════ -->
+    <section class="pub-section">
+      <div class="pub-section__head"><h2>Torneos</h2></div>
+      <div class="tournaments" *ngIf="active().length; else noTournaments">
+        <a *ngFor="let t of active()" class="tcard pub-card" [routerLink]="['/', slug(), 'torneo', t.id]">
+          <div class="tcard__top">
+            <span class="pub-pill" [class.pub-pill--live]="t.matches_live" [class.pub-pill--brand]="!t.matches_live">
+              {{ t.matches_live ? t.matches_live + ' en vivo' : statusLabel[t.status] }}
+            </span>
+            <span class="tcard__sport">{{ t.sport_name }}</span>
+          </div>
+          <h3>{{ t.name }}</h3>
+          <p class="tcard__meta">{{ t.category_name || 'Categoría libre' }} · {{ formatLabel(t) }} · {{ t.teams_count }} equipos</p>
+          <div class="tcard__progress" *ngIf="t.matches_total">
+            <div class="tcard__bar"><span [style.width.%]="progress(t)"></span></div>
+            <small>{{ t.matches_finished }} de {{ t.matches_total }} partidos jugados</small>
+          </div>
+        </a>
+      </div>
+      <ng-template #noTournaments><div class="pub-card pub-empty">Pronto publicaremos los torneos de la liga.</div></ng-template>
+    </section>
+
+    <!-- ══ Próximos y resultados ══════════════════════════════════════════ -->
+    <div class="two-cols">
+      <section class="pub-section">
+        <div class="pub-section__head"><h2>Próximos partidos</h2></div>
+        <div class="stack" *ngIf="h.upcoming.length; else noUpcoming">
+          <app-pub-match *ngFor="let m of h.upcoming" [match]="m" [slug]="slug()" [showTournament]="h.tournaments.length > 1" />
+        </div>
+        <ng-template #noUpcoming><div class="pub-card pub-empty">No hay partidos programados por ahora.</div></ng-template>
+      </section>
+
+      <section class="pub-section">
+        <div class="pub-section__head"><h2>Resultados recientes</h2></div>
+        <div class="stack" *ngIf="h.results.length; else noResults">
+          <app-pub-match *ngFor="let m of h.results" [match]="m" [slug]="slug()" [showTournament]="h.tournaments.length > 1" />
+        </div>
+        <ng-template #noResults><div class="pub-card pub-empty">Todavía no hay resultados.</div></ng-template>
+      </section>
+    </div>
+
+    <!-- ══ Noticias ═══════════════════════════════════════════════════════ -->
+    <section class="pub-section" *ngIf="h.news.length">
+      <div class="pub-section__head">
+        <h2>Noticias</h2>
+        <a [routerLink]="['/', slug(), 'noticias']">Ver todas <i class="pi pi-arrow-right"></i></a>
+      </div>
+      <div class="news">
+        <a *ngFor="let n of h.news; let first = first" class="ncard pub-card" [class.ncard--lead]="first"
+          [routerLink]="['/', slug(), 'noticias', n.id]">
+          <div class="ncard__img" *ngIf="n.image_url" [style.background-image]="'url(' + n.image_url + ')'"></div>
+          <div class="ncard__body">
+            <small class="ncard__meta">
+              <i class="pi pi-thumbtack" *ngIf="n.pinned"></i>
+              {{ dayLabel(n.published_at) }}<ng-container *ngIf="n.tournament_name"> · {{ n.tournament_name }}</ng-container>
+            </small>
+            <h3>{{ n.title }}</h3>
+            <p *ngIf="n.summary">{{ n.summary }}</p>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ══ Torneos terminados ═════════════════════════════════════════════ -->
+    <section class="pub-section" *ngIf="finished().length">
+      <div class="pub-section__head"><h2>Torneos anteriores</h2></div>
+      <div class="past">
+        <a *ngFor="let t of finished()" class="pub-pill" [routerLink]="['/', slug(), 'torneo', t.id]"><i class="pi pi-trophy"></i> {{ t.name }}</a>
+      </div>
+    </section>
+  </ng-container>
+
+  <ng-template #loading>
+    <div class="pub-grid"><div class="pub-skeleton" *ngFor="let _ of [1, 2, 3]"></div></div>
+  </ng-template>
+</div>

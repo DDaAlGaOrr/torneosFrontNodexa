@@ -32,3 +32,12 @@
   color: #8b8fa8;
   font-size: 13px;
 }
+
+.tournaments__archived {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: #374151;
+  cursor: pointer;
+}

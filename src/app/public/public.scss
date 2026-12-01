@@ -1,0 +1,234 @@
+// Tema del sitio público: variables claras/oscuras. Los colores de la liga llegan como --brand / --brand2.
+// Lo importan el layout y cada página pública (el encapsulado de Angular necesita las clases en cada componente).
+
+:host {
+  display: block;
+}
+
+.pub {
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface-2: #f9fafb;
+  --text: #111827;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --line-strong: #cbd5e1;
+  --hover: #f3f4f6;
+  --brand-text: color-mix(in srgb, var(--brand) 85%, #000);
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.pub.dark {
+  --bg: #0e1116;
+  --surface: #171b22;
+  --surface-2: #1d222b;
+  --text: #e8eaed;
+  --muted: #9aa3af;
+  --line: #2a303a;
+  --line-strong: #3b4350;
+  --hover: #232935;
+  --brand-text: color-mix(in srgb, var(--brand) 55%, #fff);
+  color-scheme: dark;
+}
+
+.pub-wrap {
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.pub-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--on-brand, #fff);
+  font-weight: 700;
+  text-decoration: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.pub-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.pub-section {
+  margin-top: 28px;
+}
+
+.pub-section__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+
+  h2 {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: -0.01em;
+  }
+
+  a {
+    color: var(--brand-text);
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+  }
+}
+
+.pub-empty {
+  padding: 28px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.pub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.pub-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--hover);
+  color: var(--muted);
+}
+
+.pub-pill--live {
+  background: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+}
+
+.pub-pill--brand {
+  background: color-mix(in srgb, var(--brand) 15%, transparent);
+  color: var(--brand-text);
+}
+
+.pub-skeleton {
+  height: 120px;
+  border-radius: 16px;
+  background: linear-gradient(90deg, var(--surface) 25%, var(--hover) 50%, var(--surface) 75%);
+  background-size: 200% 100%;
+  animation: pub-shimmer 1.2s infinite;
+}
+
+@keyframes pub-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+// Tablas (posiciones, estadísticas, plantilla)
+.pub-table-wrap {
+  overflow-x: auto;
+}
+
+.pub-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+
+  th {
+    padding: 10px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 10px 8px;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+  }
+
+  tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .left {
+    text-align: left;
+  }
+
+  .strong {
+    font-weight: 800;
+  }
+
+  a {
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.pub-team-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 160px;
+}
+
+// Pestañas
+.pub-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+  margin-bottom: 16px;
+
+  button {
+    flex: none;
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+
+    &.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: var(--on-brand, #fff);
+    }
+  }
+}
+
+.pub-chips {
+  @extend .pub-tabs;
+
+  button {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+}

@@ -1,0 +1,123 @@
+.share {
+  position: relative;
+  display: inline-block;
+}
+
+.share__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--line-strong);
+  }
+}
+
+.share__btn--compact {
+  width: 38px;
+  padding: 0;
+  justify-content: center;
+}
+
+.share__menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 50;
+  min-width: 230px;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+
+  button,
+  a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--hover);
+    }
+  }
+}
+
+.qr {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.qr__box {
+  position: relative;
+  width: min(360px, 100%);
+  padding: 24px;
+  border-radius: 16px;
+  background: #fff;
+  color: #111827;
+  text-align: center;
+
+  h3 {
+    margin: 0 0 12px;
+  }
+
+  img {
+    width: 260px;
+    height: 260px;
+    max-width: 100%;
+  }
+}
+
+.qr__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: #f3f4f6;
+  cursor: pointer;
+}
+
+.qr__link {
+  margin: 10px 0;
+  font-size: 12px;
+  color: #6b7280;
+  word-break: break-all;
+}
+
+.qr__download {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: #4338ca;
+  font-weight: 600;
+  text-decoration: none;
+}

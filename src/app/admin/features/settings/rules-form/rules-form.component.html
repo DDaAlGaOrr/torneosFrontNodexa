@@ -1,0 +1,80 @@
+<fieldset class="rules" [disabled]="disabled">
+  <section class="rules__block">
+    <h4>Puntos por partido</h4>
+    <div class="form-grid rules__grid3">
+      <div>
+        <label for="r-win">Victoria</label>
+        <p-inputNumber inputId="r-win" [(ngModel)]="model.points.win" (ngModelChange)="emit()" [min]="0" [max]="20" [showButtons]="true" [disabled]="disabled" />
+      </div>
+      <div>
+        <label for="r-draw">Empate</label>
+        <p-inputNumber inputId="r-draw" [(ngModel)]="model.points.draw" (ngModelChange)="emit()" [min]="0" [max]="20" [showButtons]="true" [disabled]="disabled" />
+      </div>
+      <div>
+        <label for="r-loss">Derrota</label>
+        <p-inputNumber inputId="r-loss" [(ngModel)]="model.points.loss" (ngModelChange)="emit()" [min]="0" [max]="20" [showButtons]="true" [disabled]="disabled" />
+      </div>
+    </div>
+  </section>
+
+  <section class="rules__block">
+    <h4>Partido y sanciones</h4>
+    <div class="form-grid rules__grid3">
+      <div>
+        <label for="r-dur">Duración (minutos)</label>
+        <p-inputNumber inputId="r-dur" [(ngModel)]="model.match_duration_minutes" (ngModelChange)="emit()" [min]="1" [max]="300" [disabled]="disabled" />
+        <small class="crud-hint">Se usa para el reloj de captura y para detectar choques de horario.</small>
+      </div>
+      <div>
+        <label for="r-sinbin">Descanso por amarilla (min)</label>
+        <p-inputNumber inputId="r-sinbin" [(ngModel)]="model.yellow_sin_bin_minutes" (ngModelChange)="emit()" [min]="0" [max]="60" [disabled]="disabled" />
+        <small class="crud-hint">0 = la amarilla no saca al jugador.</small>
+      </div>
+      <div>
+        <label for="r-red">Partidos de suspensión por roja</label>
+        <p-inputNumber inputId="r-red" [(ngModel)]="model.red_card_suspension_matches" (ngModelChange)="emit()" [min]="0" [max]="50" [disabled]="disabled" />
+        <small class="crud-hint">También aplica a la doble amarilla.</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="rules__block">
+    <h4>Fair play (puntos de penalización)</h4>
+    <div class="form-grid rules__grid3">
+      <div>
+        <label for="r-fy">Por amarilla</label>
+        <p-inputNumber inputId="r-fy" [(ngModel)]="model.fair_play.yellow" (ngModelChange)="emit()" [min]="0" [max]="20" [disabled]="disabled" />
+      </div>
+      <div>
+        <label for="r-fr">Por roja</label>
+        <p-inputNumber inputId="r-fr" [(ngModel)]="model.fair_play.red" (ngModelChange)="emit()" [min]="0" [max]="50" [disabled]="disabled" />
+      </div>
+    </div>
+  </section>
+
+  <section class="rules__block">
+    <h4>Orden de la tabla (criterios de desempate)</h4>
+    <p class="crud-hint">Se aplican de arriba hacia abajo. Activa los que quieras usar y ordénalos con las flechas.</p>
+    <ol class="tiebreakers">
+      <li *ngFor="let t of tiebreakers; let i = index" class="tiebreakers__item" [class.tiebreakers__item--off]="!t.enabled">
+        <span class="tiebreakers__pos">{{ t.enabled ? activePosition(t) + '.' : '—' }}</span>
+        <label class="tiebreakers__label">
+          <input type="checkbox" [checked]="t.enabled" (change)="toggle(t)" [disabled]="disabled" />
+          {{ t.label }}
+        </label>
+        <ng-container *ngIf="t.enabled">
+          <p-button icon="pi pi-arrow-up" [text]="true" [rounded]="true" size="small" ariaLabel="Subir" pTooltip="Subir"
+            [disabled]="disabled || i === 0" (onClick)="move(i, -1)" />
+          <p-button icon="pi pi-arrow-down" [text]="true" [rounded]="true" size="small" ariaLabel="Bajar" pTooltip="Bajar"
+            [disabled]="disabled || !tiebreakers[i + 1]?.enabled"
+            (onClick)="move(i, 1)" />
+        </ng-container>
+      </li>
+    </ol>
+    <p class="crud-hint">Si todo empata, se ordena por nombre del equipo.</p>
+  </section>
+
+  <ul class="rules__errors" *ngIf="errors.length">
+    <li *ngFor="let e of errors" class="field-error">{{ e }}</li>
+  </ul>
+</fieldset>

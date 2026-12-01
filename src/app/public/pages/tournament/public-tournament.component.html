@@ -1,0 +1,165 @@
+<div class="pub-wrap">
+  <div class="pub-card pub-empty" *ngIf="error()">{{ error() }} <a [routerLink]="['/', slug()]">Volver al inicio</a></div>
+
+  <ng-container *ngIf="detail() as d">
+    <!-- ══ Encabezado ═════════════════════════════════════════════════════ -->
+    <header class="thead pub-card">
+      <div class="thead__info">
+        <span class="pub-pill" [class.pub-pill--live]="d.tournament.matches_live" [class.pub-pill--brand]="!d.tournament.matches_live">
+          {{ d.tournament.matches_live ? d.tournament.matches_live + ' en vivo' : statusLabel[d.tournament.status] }}
+        </span>
+        <h1>{{ d.tournament.name }}</h1>
+        <p>{{ d.tournament.sport_name }} · {{ d.tournament.category_name || 'Categoría libre' }} · {{ d.tournament.teams_count }} equipos</p>
+        <div class="thead__progress" *ngIf="d.tournament.matches_total">
+          <div class="thead__bar"><span [style.width.%]="progress()"></span></div>
+          <small>{{ d.tournament.matches_finished }} de {{ d.tournament.matches_total }} partidos jugados</small>
+        </div>
+      </div>
+      <app-share [text]="d.tournament.name" />
+    </header>
+
+    <nav class="pub-tabs" aria-label="Secciones del torneo">
+      <button type="button" [class.active]="active() === 'tabla'" (click)="select('tabla')">Tabla</button>
+      <button type="button" [class.active]="active() === 'partidos'" (click)="select('partidos')">Partidos</button>
+      <button type="button" *ngIf="hasBracket()" [class.active]="active() === 'llaves'" (click)="select('llaves')">Eliminatoria</button>
+      <button type="button" [class.active]="active() === 'estadisticas'" (click)="select('estadisticas')">Estadísticas</button>
+    </nav>
+
+    <!-- ══ Tabla ══════════════════════════════════════════════════════════ -->
+    <section *ngIf="active() === 'tabla'">
+      <div class="groups">
+        <div class="pub-card group" *ngFor="let g of d.standings">
+          <h2 class="group__title">{{ g.group_name || 'Tabla general' }}</h2>
+          <div class="pub-table-wrap">
+            <table class="pub-table">
+              <thead>
+                <tr><th>#</th><th class="left">Equipo</th><th>PJ</th><th class="hide-xs">G</th><th class="hide-xs">E</th><th class="hide-xs">P</th><th class="hide-sm">GF</th><th class="hide-sm">GC</th><th>DG</th><th>Pts</th></tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let s of g.standings" [class.qualified]="qualifiers() && s.position <= qualifiers()">
+                  <td class="pos">{{ s.position }}</td>
+                  <td class="left">
+                    <span class="pub-team-cell">
+                      <app-team-badge [name]="s.team_name" [short]="s.short_name" [color]="s.primary_color" [logo]="s.logo_url" [size]="26" />
+                      <a [routerLink]="['/', slug(), 'equipo', s.team_id]">{{ s.team_name }}</a>
+                    </span>
+                  </td>
+                  <td>{{ s.PJ }}</td><td class="hide-xs">{{ s.PG }}</td><td class="hide-xs">{{ s.PE }}</td><td class="hide-xs">{{ s.PP }}</td>
+                  <td class="hide-sm">{{ s.GF }}</td><td class="hide-sm">{{ s.GC }}</td>
+                  <td>{{ s.DG > 0 ? '+' + s.DG : s.DG }}</td>
+                  <td class="strong">{{ s.Puntos }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <p class="legend">
+        <span *ngIf="qualifiers()"><span class="legend__mark"></span> Pasan a la eliminatoria · </span>
+        Victoria {{ d.rules.points.win }} pts, empate {{ d.rules.points.draw }}, derrota {{ d.rules.points.loss }}.
+        Desempate: {{ tiebreakText() }}.
+      </p>
+    </section>
+
+    <!-- ══ Partidos ═══════════════════════════════════════════════════════ -->
+    <section *ngIf="active() === 'partidos'">
+      <ng-container *ngIf="matches(); else loadingBlock">
+        <div class="pub-card pub-empty" *ngIf="!rounds().length">El calendario todavía no está listo.</div>
+        <div class="pub-chips" *ngIf="rounds().length > 1" aria-label="Jornadas">
+          <button type="button" *ngFor="let r of rounds()" [class.active]="currentRound()?.key === r.key" (click)="roundKey.set(r.key)">{{ r.name }}</button>
+        </div>
+        <div *ngFor="let day of roundDays()" class="day">
+          <h3 class="day__title">{{ day.label }}</h3>
+          <div class="pub-grid">
+            <app-pub-match *ngFor="let m of day.list" [match]="m" [slug]="slug()" [showRound]="false" />
+          </div>
+        </div>
+      </ng-container>
+    </section>
+
+    <!-- ══ Eliminatoria ═══════════════════════════════════════════════════ -->
+    <section *ngIf="active() === 'llaves'">
+      <ng-container *ngIf="bracket() as b; else loadingBlock">
+        <div class="pub-card pub-empty" *ngIf="!b.length">La eliminatoria se publicará al terminar la fase anterior.</div>
+        <div class="pub-card bracket" *ngIf="b.length">
+          <app-bracket-tree [rounds]="b" />
+        </div>
+      </ng-container>
+    </section>
+
+    <!-- ══ Estadísticas ═══════════════════════════════════════════════════ -->
+    <section *ngIf="active() === 'estadisticas'">
+      <ng-container *ngIf="stats() as s; else loadingBlock">
+        <div class="pub-chips">
+          <button type="button" [class.active]="statTab() === 'goleadores'" (click)="statTab.set('goleadores')">Goleadores</button>
+          <button type="button" [class.active]="statTab() === 'asistencias'" (click)="statTab.set('asistencias')">Asistencias</button>
+          <button type="button" [class.active]="statTab() === 'porteros'" (click)="statTab.set('porteros')">Porteros</button>
+          <button type="button" [class.active]="statTab() === 'equipos'" (click)="statTab.set('equipos')">Equipos</button>
+          <button type="button" [class.active]="statTab() === 'fairplay'" (click)="statTab.set('fairplay')">Fair play</button>
+        </div>
+
+        <div class="pub-card pub-table-wrap">
+          <!-- Goleadores / Asistencias -->
+          <table class="pub-table" *ngIf="statTab() === 'goleadores' || statTab() === 'asistencias'">
+            <thead><tr><th>Pos.</th><th class="left">Jugador</th><th class="left">Equipo</th>
+              <th>{{ statTab() === 'goleadores' ? 'Goles' : 'Asist.' }}</th><th>{{ statTab() === 'goleadores' ? 'Asist.' : 'Goles' }}</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let p of (statTab() === 'goleadores' ? s.scorers : s.assists); let i = index">
+                <td class="pos">{{ i + 1 }}</td>
+                <td class="left"><a [routerLink]="['/', slug(), 'jugador', p.player_id]">{{ p.player_name }}</a>
+                  <small class="num" *ngIf="p.jersey_number">#{{ p.jersey_number }}</small></td>
+                <td class="left"><a [routerLink]="['/', slug(), 'equipo', p.team_id]">{{ p.team_name }}</a></td>
+                <td class="strong">{{ statTab() === 'goleadores' ? p.goals : p.assists }}</td>
+                <td>{{ statTab() === 'goleadores' ? p.assists : p.goals }}</td>
+              </tr>
+              <tr *ngIf="!(statTab() === 'goleadores' ? s.scorers : s.assists).length"><td colspan="5" class="pub-empty">Todavía no hay datos.</td></tr>
+            </tbody>
+          </table>
+
+          <!-- Porteros -->
+          <table class="pub-table" *ngIf="statTab() === 'porteros'">
+            <thead><tr><th class="left">Portero</th><th class="left">Equipo</th><th>PJ</th><th>GC</th><th>Prom.</th><th>En cero</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let k of s.goalkeepers">
+                <td class="left"><a [routerLink]="['/', slug(), 'jugador', k.player_id]">{{ k.player_name }}</a></td>
+                <td class="left"><a [routerLink]="['/', slug(), 'equipo', k.team_id]">{{ k.team_name }}</a></td>
+                <td>{{ k.PJ }}</td><td>{{ k.goals_against }}</td><td>{{ k.goals_against_avg ?? '—' }}</td><td class="strong">{{ k.clean_sheets }}</td>
+              </tr>
+              <tr *ngIf="!s.goalkeepers.length"><td colspan="6" class="pub-empty">Todavía no hay datos.</td></tr>
+            </tbody>
+          </table>
+
+          <!-- Equipos -->
+          <table class="pub-table" *ngIf="statTab() === 'equipos'">
+            <thead><tr><th class="left">Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>DG</th><th>🟨</th><th>🟥</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let t of s.teams">
+                <td class="left"><span class="pub-team-cell">
+                  <app-team-badge [name]="t.team_name" [color]="t.primary_color" [size]="24" />
+                  <a [routerLink]="['/', slug(), 'equipo', t.team_id]">{{ t.team_name }}</a></span></td>
+                <td>{{ t.PJ }}</td><td>{{ t.PG }}</td><td>{{ t.PE }}</td><td>{{ t.PP }}</td><td>{{ t.GF }}</td><td>{{ t.GC }}</td>
+                <td>{{ t.DG }}</td><td>{{ t.yellow_cards }}</td><td>{{ t.red_cards }}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Fair play -->
+          <table class="pub-table" *ngIf="statTab() === 'fairplay'">
+            <thead><tr><th class="left">Jugador</th><th class="left">Equipo</th><th>🟨</th><th>🟥</th><th>Puntos</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let p of s.fair_play">
+                <td class="left"><a [routerLink]="['/', slug(), 'jugador', p.player_id]">{{ p.player_name }}</a></td>
+                <td class="left"><a [routerLink]="['/', slug(), 'equipo', p.team_id]">{{ p.team_name }}</a></td>
+                <td>{{ p.yellow_cards }}</td><td>{{ p.red_cards }}</td><td class="strong">{{ p.penalty_points }}</td>
+              </tr>
+              <tr *ngIf="!s.fair_play.length"><td colspan="5" class="pub-empty">Sin tarjetas por ahora.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </ng-container>
+    </section>
+  </ng-container>
+
+  <ng-template #loadingBlock><div class="pub-skeleton"></div></ng-template>
+  <div class="pub-skeleton" *ngIf="!detail() && !error()"></div>
+</div>
