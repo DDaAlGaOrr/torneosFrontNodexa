@@ -27,7 +27,7 @@ import { PublicLeagueService } from '../../public-league.service';
         </div>
 
         <section class="pub-section" *ngIf="r.teams.length">
-          <div class="pub-section__head"><h2>Equipos</h2></div>
+          <div class="pub-head"><div><h2>Equipos</h2></div></div>
           <div class="pub-card results">
             <a *ngFor="let t of r.teams" [routerLink]="['/', slug(), 'equipo', t.id]">
               <app-team-badge [name]="t.name" [short]="t.short_name" [color]="t.primary_color" [size]="30" />
@@ -37,7 +37,7 @@ import { PublicLeagueService } from '../../public-league.service';
         </section>
 
         <section class="pub-section" *ngIf="r.players.length">
-          <div class="pub-section__head"><h2>Jugadores</h2></div>
+          <div class="pub-head"><div><h2>Jugadores</h2></div></div>
           <div class="pub-card results">
             <a *ngFor="let p of r.players" [routerLink]="['/', slug(), 'jugador', p.id]">
               <app-team-badge [name]="p.team_name" [color]="p.team_color" [size]="30" />
@@ -48,7 +48,7 @@ import { PublicLeagueService } from '../../public-league.service';
         </section>
 
         <section class="pub-section" *ngIf="r.tournaments.length">
-          <div class="pub-section__head"><h2>Torneos</h2></div>
+          <div class="pub-head"><div><h2>Torneos</h2></div></div>
           <div class="pub-card results">
             <a *ngFor="let t of r.tournaments" [routerLink]="['/', slug(), 'torneo', t.id]">
               <i class="pi pi-trophy trophy"></i>

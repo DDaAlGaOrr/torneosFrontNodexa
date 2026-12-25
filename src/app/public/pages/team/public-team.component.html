@@ -3,29 +3,29 @@
   <div class="pub-skeleton" *ngIf="!data() && !error()"></div>
 
   <ng-container *ngIf="data() as d">
-    <header class="hero pub-card" [style.--team]="d.team.primary_color || '#9ca3af'">
-      <app-team-badge [name]="d.team.name" [short]="d.team.short_name" [color]="d.team.primary_color" [logo]="d.team.logo_url" [size]="72" />
+    <header class="hero" [style.--team]="d.team.primary_color || '#94a3b8'">
+      <app-team-badge [name]="d.team.name" [short]="d.team.short_name" [color]="d.team.primary_color" [logo]="d.team.logo_url" [size]="76" />
       <div class="hero__info">
+        <span class="hero__eyebrow">{{ d.team.category_name || 'Categoría libre' }} · {{ d.players.length }} jugadores</span>
         <h1>{{ d.team.name }}</h1>
-        <p>{{ d.team.category_name || 'Categoría libre' }} · {{ d.players.length }} jugadores</p>
         <div class="hero__tournaments">
-          <a *ngFor="let t of d.tournaments" class="pub-pill pub-pill--brand" [routerLink]="['/', slug(), 'torneo', t.id]">{{ t.name }}</a>
+          <a *ngFor="let t of d.tournaments" [routerLink]="['/', slug(), 'torneo', t.id]">{{ t.name }}</a>
         </div>
       </div>
-      <app-share [text]="d.team.name" [compact]="true" />
+      <app-share [text]="d.team.name" />
     </header>
 
-    <div class="kpis" *ngIf="totals().PJ">
-      <div class="kpi pub-card"><strong>{{ totals().PJ }}</strong><span>Jugados</span></div>
-      <div class="kpi pub-card"><strong>{{ totals().PG }}</strong><span>Ganados</span></div>
-      <div class="kpi pub-card"><strong>{{ totals().PE }}</strong><span>Empatados</span></div>
-      <div class="kpi pub-card"><strong>{{ totals().PP }}</strong><span>Perdidos</span></div>
-      <div class="kpi pub-card"><strong>{{ totals().GF }}</strong><span>Goles a favor</span></div>
-      <div class="kpi pub-card"><strong>{{ totals().GC }}</strong><span>Goles en contra</span></div>
+    <div class="stats pub-card" *ngIf="totals().PJ">
+      <div><small>Jugados</small><strong>{{ totals().PJ }}</strong></div>
+      <div><small>Ganados</small><strong>{{ totals().PG }}</strong></div>
+      <div><small>Empatados</small><strong>{{ totals().PE }}</strong></div>
+      <div><small>Perdidos</small><strong>{{ totals().PP }}</strong></div>
+      <div><small>Goles a favor</small><strong>{{ totals().GF }}</strong></div>
+      <div><small>Goles en contra</small><strong>{{ totals().GC }}</strong></div>
     </div>
 
     <section class="pub-section">
-      <div class="pub-section__head"><h2>Plantilla</h2></div>
+      <div class="pub-head"><div><h2>Plantilla</h2><p>Números en todos los torneos.</p></div></div>
       <div class="pub-card pub-table-wrap">
         <table class="pub-table">
           <thead><tr><th>Núm.</th><th class="left">Jugador</th><th class="left hide-sm">Posición</th><th>⚽</th><th>Asist.</th><th>🟨</th><th>🟥</th></tr></thead>
@@ -47,16 +47,16 @@
 
     <div class="two-cols">
       <section class="pub-section">
-        <div class="pub-section__head"><h2>Próximos partidos</h2></div>
-        <div class="stack" *ngIf="upcoming().length; else noneUpcoming">
-          <app-pub-match *ngFor="let m of upcoming()" [match]="m" [slug]="slug()" [showTournament]="d.tournaments.length > 1" />
+        <div class="pub-head"><div><h2>Próximos partidos</h2></div></div>
+        <div class="pub-card list" *ngIf="upcoming().length; else noneUpcoming">
+          <app-match-row *ngFor="let m of upcoming()" [match]="m" [showTournament]="d.tournaments.length > 1" [showDate]="true" [compact]="true" />
         </div>
         <ng-template #noneUpcoming><div class="pub-card pub-empty">Sin partidos programados.</div></ng-template>
       </section>
       <section class="pub-section">
-        <div class="pub-section__head"><h2>Resultados</h2></div>
-        <div class="stack" *ngIf="played().length; else nonePlayed">
-          <app-pub-match *ngFor="let m of played()" [match]="m" [slug]="slug()" [showTournament]="d.tournaments.length > 1" />
+        <div class="pub-head"><div><h2>Resultados</h2></div></div>
+        <div class="pub-card list" *ngIf="played().length; else nonePlayed">
+          <app-match-row *ngFor="let m of played()" [match]="m" [showTournament]="d.tournaments.length > 1" [showDate]="true" [compact]="true" />
         </div>
         <ng-template #nonePlayed><div class="pub-card pub-empty">Todavía no juega partidos.</div></ng-template>
       </section>

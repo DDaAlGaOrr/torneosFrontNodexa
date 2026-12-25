@@ -140,6 +140,23 @@ export interface PublicSearch {
   tournaments: { id: number; name: string; status: TournamentStatus }[];
 }
 
+export interface PublicMatchEvent {
+  id: number;
+  event_type: 'goal' | 'own_goal' | 'yellow_card' | 'red_card';
+  minute: number | null;
+  team_id: number;
+  player_id: number | null;
+  player_name: string | null;
+  jersey_number: string | null;
+  assist_player_id: number | null;
+  assist_player_name: string | null;
+}
+
+export interface PublicMatchDetail {
+  match: PublicMatch;
+  events: PublicMatchEvent[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class PublicApi {
   private readonly http = inject(HttpClient);
@@ -163,6 +180,9 @@ export class PublicApi {
   }
   matches(slug: string, id: number): Observable<ApiResponse<PublicMatch[]>> {
     return this.http.get<ApiResponse<PublicMatch[]>>(`${this.url}/${slug}/tournaments/${id}/matches`);
+  }
+  match(slug: string, tournamentId: number, matchId: number): Observable<ApiResponse<PublicMatchDetail>> {
+    return this.http.get<ApiResponse<PublicMatchDetail>>(`${this.url}/${slug}/tournaments/${tournamentId}/matches/${matchId}`);
   }
   bracket(slug: string, id: number): Observable<ApiResponse<BracketRound[]>> {
     return this.http.get<ApiResponse<BracketRound[]>>(`${this.url}/${slug}/tournaments/${id}/bracket`);

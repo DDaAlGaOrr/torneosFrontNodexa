@@ -4,15 +4,22 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { debounceTime } from 'rxjs';
 import { PublicTournament } from '../../../core/api/public.api';
-import { MatchCardComponent } from '../../components/match-card.component';
+import { MatchRowComponent } from '../../components/match-row.component';
 import { PUBLIC_TOURNAMENT_STATUS, dayLabel } from '../../public-format';
 import { PublicLeagueService } from '../../public-league.service';
 
-/** /:slug — portada de la liga */
+const FORMAT_LABEL: Record<PublicTournament['format'], string> = {
+  bracket: 'Eliminación directa',
+  groups_knockout: 'Grupos + eliminatoria',
+  league: 'Liga',
+  mixed: 'Mixto',
+};
+
+/** /:slug — portada de la liga: en vivo, torneos, próximos partidos, resultados y noticias */
 @Component({
   standalone: true,
   selector: 'app-league-home',
-  imports: [CommonModule, RouterLink, MatchCardComponent],
+  imports: [CommonModule, RouterLink, MatchRowComponent],
   templateUrl: './league-home.component.html',
   styleUrls: ['../../public.scss', './league-home.component.scss'],
 })
@@ -22,9 +29,9 @@ export class LeagueHomeComponent implements OnInit {
 
   home = this.league.home;
   slug = this.league.slug;
-  /** Torneos en juego primero; los terminados al final */
   active = computed(() => (this.home()?.tournaments ?? []).filter((t) => t.status !== 'finished'));
   finished = computed(() => (this.home()?.tournaments ?? []).filter((t) => t.status === 'finished'));
+  several = computed(() => (this.home()?.tournaments.length ?? 0) > 1);
 
   readonly statusLabel = PUBLIC_TOURNAMENT_STATUS;
   readonly dayLabel = dayLabel;
@@ -42,6 +49,6 @@ export class LeagueHomeComponent implements OnInit {
   }
 
   formatLabel(t: PublicTournament): string {
-    return { bracket: 'Eliminación directa', groups_knockout: 'Grupos y eliminatoria', league: 'Liga', mixed: 'Mixto' }[t.format];
+    return FORMAT_LABEL[t.format];
   }
 }

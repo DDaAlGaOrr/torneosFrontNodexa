@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, Input, OnChanges, computed, inject, numberAttribute, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PublicApi, PublicTeam } from '../../../core/api/public.api';
-import { MatchCardComponent } from '../../components/match-card.component';
+import { MatchRowComponent } from '../../components/match-row.component';
 import { ShareButtonComponent } from '../../components/share-button.component';
 import { TeamBadgeComponent } from '../../components/team-badge.component';
 import { PublicLeagueService } from '../../public-league.service';
@@ -11,7 +11,7 @@ import { PublicLeagueService } from '../../public-league.service';
 @Component({
   standalone: true,
   selector: 'app-public-team',
-  imports: [CommonModule, RouterLink, TeamBadgeComponent, MatchCardComponent, ShareButtonComponent],
+  imports: [CommonModule, RouterLink, TeamBadgeComponent, MatchRowComponent, ShareButtonComponent],
   templateUrl: './public-team.component.html',
   styleUrls: ['../../public.scss', './public-team.component.scss'],
 })

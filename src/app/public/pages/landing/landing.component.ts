@@ -12,7 +12,7 @@ import { PublicLeagueService } from '../../public-league.service';
   selector: 'app-landing',
   imports: [CommonModule, RouterLink, TeamBadgeComponent],
   template: `
-    <div class="pub" [class.dark]="league.dark()" style="--brand: #1f7a4d; --brand2: #f5b301; --on-brand: #fff">
+    <div class="pub" [class.dark]="league.dark()" style="--brand: #2563eb; --brand2: #f5b301; --on-brand: #fff">
       <header class="hero">
         <div class="pub-wrap hero__inner">
           <span class="hero__tag">Torneos deportivos</span>
@@ -28,7 +28,7 @@ import { PublicLeagueService } from '../../public-league.service';
       </header>
 
       <main class="pub-wrap main">
-        <div class="pub-section__head"><h2>Ligas</h2></div>
+        <div class="pub-head"><div><h2>Ligas</h2><p>Elige tu liga para ver sus torneos.</p></div></div>
         <div class="leagues" *ngIf="leagues().length; else none">
           <a *ngFor="let l of leagues()" class="pub-card league" [routerLink]="['/', l.slug]" [style.--league]="l.primary_color">
             <img *ngIf="l.logo_url; else badge" [src]="l.logo_url" alt="" class="league__logo" />
@@ -44,13 +44,13 @@ import { PublicLeagueService } from '../../public-league.service';
   styleUrls: ['../../public.scss'],
   styles: [
     `
-      .hero { background: linear-gradient(135deg, #14532d, #1f7a4d 55%, #22a06b); color: #fff; padding: 64px 0 56px; border-bottom: 5px solid #f5b301; }
-      .hero__tag { display: inline-block; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); font-weight: 700; font-size: 13px; }
-      .hero h1 { margin: 14px 0 10px; font-size: clamp(28px, 5vw, 46px); line-height: 1.1; letter-spacing: -0.02em; max-width: 20ch; }
-      .hero p { margin: 0; max-width: 56ch; opacity: .9; font-size: 18px; }
+      .hero { background: radial-gradient(circle at 85% 15%, rgba(37, 99, 235, 0.45) 0, transparent 45%), linear-gradient(135deg, var(--navy), var(--navy-2)); color: #fff; padding: 72px 0 60px; }
+      .hero__tag { display: inline-block; font-size: 12.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #8fb4ff; }
+      .hero h1 { margin: 10px 0 12px; font-size: clamp(30px, 5vw, 50px); font-weight: 800; line-height: 1.06; letter-spacing: -0.03em; max-width: 18ch; }
+      .hero p { margin: 0; max-width: 56ch; color: #d4def3; font-size: 18px; }
       .hero__actions { display: flex; gap: 10px; margin-top: 24px; }
-      .hero__login { background: #fff; color: #14532d; }
-      .hero__theme { width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.16); color: #fff; cursor: pointer; }
+      .hero__login { background: var(--brand); color: #fff; }
+      .hero__theme { width: 40px; height: 40px; border-radius: 10px; border: 0; background: rgba(255,255,255,.1); color: #fff; cursor: pointer; }
       .main { padding-top: 28px; padding-bottom: 48px; }
       .leagues { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
       .league { display: flex; align-items: center; gap: 14px; padding: 16px; color: var(--text); text-decoration: none; border-left: 5px solid var(--league); }
