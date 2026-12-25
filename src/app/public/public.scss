@@ -1,20 +1,32 @@
-// Tema del sitio público: variables claras/oscuras. Los colores de la liga llegan como --brand / --brand2.
-// Lo importan el layout y cada página pública (el encapsulado de Angular necesita las clases en cada componente).
+// Sistema visual del sitio público: encabezado y héroe azul marino, contenido claro en tarjetas,
+// listas de partidos en filas y tablas compactas. Los colores de la liga llegan como --brand / --brand2
+// (acento). Lo importan el marco y cada página pública (el encapsulado de Angular necesita las clases
+// en cada componente); las variables se heredan por el DOM desde .pub.
 
 :host {
   display: block;
 }
 
 .pub {
-  --bg: #f4f5f7;
+  --bg: #f3f5f9;
   --surface: #ffffff;
-  --surface-2: #f9fafb;
-  --text: #111827;
-  --muted: #6b7280;
-  --line: #e5e7eb;
+  --surface-2: #f8fafc;
+  --text: #0f172a;
+  --muted: #64748b;
+  --line: #e5e9f0;
   --line-strong: #cbd5e1;
-  --hover: #f3f4f6;
-  --brand-text: color-mix(in srgb, var(--brand) 85%, #000);
+  --hover: #f1f5f9;
+  --navy: #0a1633;
+  --navy-2: #12264f;
+  --accent: var(--brand);
+  --accent-text: color-mix(in srgb, var(--brand) 82%, #000);
+  --accent-soft: color-mix(in srgb, var(--brand) 12%, transparent);
+  --live: #e11d48;
+  --win: #16a34a;
+  --draw: #94a3b8;
+  --loss: #dc2626;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 14px rgba(15, 23, 42, 0.04);
   min-height: 100vh;
   background: var(--bg);
   color: var(--text);
@@ -23,108 +35,139 @@
 }
 
 .pub.dark {
-  --bg: #0e1116;
-  --surface: #171b22;
-  --surface-2: #1d222b;
-  --text: #e8eaed;
-  --muted: #9aa3af;
-  --line: #2a303a;
-  --line-strong: #3b4350;
-  --hover: #232935;
-  --brand-text: color-mix(in srgb, var(--brand) 55%, #fff);
+  --bg: #0a0f1c;
+  --surface: #111a2c;
+  --surface-2: #152036;
+  --text: #e6ebf3;
+  --muted: #93a0b5;
+  --line: #22304a;
+  --line-strong: #31415f;
+  --hover: #18243b;
+  --navy: #070d1d;
+  --navy-2: #0e1c3b;
+  --accent-text: color-mix(in srgb, var(--brand) 55%, #fff);
+  --accent-soft: color-mix(in srgb, var(--brand) 22%, transparent);
+  --shadow: none;
   color-scheme: dark;
 }
 
 .pub-wrap {
   width: 100%;
-  max-width: 1140px;
+  max-width: 1180px;
   margin: 0 auto;
-  padding-left: 16px;
-  padding-right: 16px;
+  padding-left: 20px;
+  padding-right: 20px;
 }
 
+@media (max-width: 600px) {
+  .pub-wrap {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
+
+// ── Botones ───────────────────────────────────────────────────────────────
 .pub-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 18px;
-  border-radius: 999px;
-  background: var(--brand);
-  color: var(--on-brand, #fff);
-  font-weight: 700;
-  text-decoration: none;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
   border: 0;
+  background: var(--accent);
+  color: var(--on-brand, #fff);
+  font: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
   cursor: pointer;
+
+  &:hover {
+    filter: brightness(1.07);
+  }
 }
 
-.pub-card {
+.pub-btn--ghost {
   background: var(--surface);
+  color: var(--text);
   border: 1px solid var(--line);
-  border-radius: 16px;
 }
 
-.pub-section {
-  margin-top: 28px;
-}
-
-.pub-section__head {
+// ── Encabezado de sección ─────────────────────────────────────────────────
+.pub-head {
   display: flex;
-  align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
+  align-items: flex-end;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
 
   h2 {
     margin: 0;
-    font-size: 20px;
-    letter-spacing: -0.01em;
+    font-size: clamp(22px, 3vw, 28px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
   }
 
-  a {
-    color: var(--brand-text);
-    font-weight: 600;
+  p {
+    margin: 4px 0 0;
+    color: var(--muted);
     font-size: 14px;
-    text-decoration: none;
+  }
+}
+
+.pub-head__link {
+  color: var(--accent-text);
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.pub-section {
+  margin-top: 32px;
+}
+
+// ── Tarjetas ──────────────────────────────────────────────────────────────
+.pub-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/** Tarjeta con cabecera azul marino (grupos, ventanas) */
+.pub-panel {
+  @extend .pub-card;
+  overflow: hidden;
+}
+
+.pub-panel__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--navy);
+  color: #fff;
+  font-weight: 800;
+
+  small {
+    color: #8fb4ff;
+    font-weight: 600;
+    font-size: 12px;
   }
 }
 
 .pub-empty {
-  padding: 28px;
+  padding: 32px 20px;
   text-align: center;
   color: var(--muted);
 }
 
-.pub-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 12px;
-}
-
-.pub-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 700;
-  background: var(--hover);
-  color: var(--muted);
-}
-
-.pub-pill--live {
-  background: rgba(239, 68, 68, 0.12);
-  color: #ef4444;
-}
-
-.pub-pill--brand {
-  background: color-mix(in srgb, var(--brand) 15%, transparent);
-  color: var(--brand-text);
-}
-
 .pub-skeleton {
-  height: 120px;
-  border-radius: 16px;
+  height: 140px;
+  border-radius: var(--radius);
   background: linear-gradient(90deg, var(--surface) 25%, var(--hover) 50%, var(--surface) 75%);
   background-size: 200% 100%;
   animation: pub-shimmer 1.2s infinite;
@@ -136,7 +179,121 @@
   }
 }
 
-// Tablas (posiciones, estadísticas, plantilla)
+.pub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+// ── Pastillas ─────────────────────────────────────────────────────────────
+.pub-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--hover);
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.pub-pill--live {
+  background: color-mix(in srgb, var(--live) 12%, transparent);
+  color: var(--live);
+}
+
+.pub-pill--brand {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.pub-live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--live);
+  animation: pub-blink 1.2s ease-in-out infinite;
+}
+
+@keyframes pub-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+// ── Selector de jornadas / filtros (carrusel de pastillas) ────────────────
+.pub-chips {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  margin-bottom: 18px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+
+  button {
+    flex: none;
+    height: 34px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    font-size: 13.5px;
+    cursor: pointer;
+    white-space: nowrap;
+
+    &:hover {
+      background: var(--hover);
+    }
+
+    &.active {
+      background: var(--accent);
+      color: var(--on-brand, #fff);
+    }
+  }
+}
+
+/** Interruptor de dos o tres opciones */
+.pub-seg {
+  display: inline-flex;
+  padding: 4px;
+  gap: 2px;
+  border-radius: 10px;
+  background: var(--hover);
+  border: 1px solid var(--line);
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+
+    &.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+  }
+}
+
+// ── Tablas ────────────────────────────────────────────────────────────────
 .pub-table-wrap {
   overflow-x: auto;
 }
@@ -148,25 +305,29 @@
   font-variant-numeric: tabular-nums;
 
   th {
-    padding: 10px 8px;
-    font-size: 12px;
+    padding: 11px 10px;
+    font-size: 11.5px;
     font-weight: 700;
     color: var(--muted);
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
     text-align: center;
     border-bottom: 1px solid var(--line);
     white-space: nowrap;
   }
 
   td {
-    padding: 10px 8px;
+    padding: 11px 10px;
     text-align: center;
     border-bottom: 1px solid var(--line);
   }
 
-  tr:last-child td {
+  tbody tr:last-child td {
     border-bottom: 0;
+  }
+
+  tbody tr:hover td {
+    background: var(--surface-2);
   }
 
   .left {
@@ -177,13 +338,23 @@
     font-weight: 800;
   }
 
-  a {
+  .muted {
+    color: var(--muted);
+  }
+
+  a,
+  .link {
     color: var(--text);
     font-weight: 600;
     text-decoration: none;
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
 
     &:hover {
-      text-decoration: underline;
+      color: var(--accent-text);
     }
   }
 }
@@ -192,43 +363,91 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-width: 160px;
+  min-width: 150px;
 }
 
-// Pestañas
-.pub-tabs {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding-bottom: 2px;
-  margin-bottom: 16px;
+// ── Resultado reciente (G / E / P) ────────────────────────────────────────
+.pub-form {
+  display: inline-flex;
+  gap: 4px;
+}
 
-  button {
-    flex: none;
-    padding: 9px 16px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-    font-weight: 600;
-    font-size: 14px;
-    cursor: pointer;
+.pub-form span {
+  width: 22px;
+  height: 22px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #fff;
+}
 
-    &.active {
-      background: var(--brand);
-      border-color: var(--brand);
-      color: var(--on-brand, #fff);
-    }
+.pub-form .w {
+  background: var(--win);
+}
+
+.pub-form .d {
+  background: var(--draw);
+}
+
+.pub-form .l {
+  background: var(--loss);
+}
+
+// ── Indicadores ───────────────────────────────────────────────────────────
+.pub-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.pub-kpi {
+  @extend .pub-card;
+  padding: 14px 16px;
+
+  small {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  strong {
+    display: block;
+    margin-top: 6px;
+    font-size: 26px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  span {
+    color: var(--muted);
+    font-size: 13px;
   }
 }
 
-.pub-chips {
-  @extend .pub-tabs;
+.pub-kpi__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
 
-  button {
-    padding: 6px 12px;
-    font-size: 13px;
+  b {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  em {
+    font-style: normal;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--accent-text);
   }
 }

@@ -1,8 +1,8 @@
-<div class="pub" [class.dark]="league.dark()" [style.--brand]="info()?.primary_color || '#1f7a4d'"
+<div class="pub" [class.dark]="league.dark()" [style.--brand]="info()?.primary_color || '#2563eb'"
   [style.--brand2]="info()?.secondary_color || '#f5b301'" [style.--on-brand]="brandText()">
 
   <!-- ══ Liga no encontrada ════════════════════════════════════════════════ -->
-  <div class="pub-missing" *ngIf="league.notFound() || loadError(); else site">
+  <div class="missing" *ngIf="league.notFound() || loadError(); else site">
     <i class="pi pi-search"></i>
     <h1>No encontramos esta liga</h1>
     <p>Revisa la dirección o pide el enlace correcto a los organizadores.</p>
@@ -10,60 +10,96 @@
   </div>
 
   <ng-template #site>
-    <header class="pub-header">
-      <div class="pub-header__inner pub-wrap">
-        <a class="pub-brand" [routerLink]="['/', league.slug()]">
-          <img *ngIf="info()?.logo_url" [src]="info()!.logo_url!" alt="" class="pub-brand__logo" />
-          <span class="pub-brand__name">{{ info()?.name || 'Cargando…' }}</span>
+    <!-- ══ Barra superior ═══════════════════════════════════════════════════ -->
+    <header class="topbar">
+      <div class="topbar__inner pub-wrap">
+        <a class="brand" [routerLink]="['/', league.slug()]">
+          <img *ngIf="info()?.logo_url; else star" [src]="info()!.logo_url!" alt="" class="brand__logo" />
+          <ng-template #star><span class="brand__mark"><i class="pi pi-star-fill"></i></span></ng-template>
+          <span class="brand__name">{{ info()?.name || 'Cargando…' }}</span>
         </a>
 
-        <nav class="pub-nav" [class.pub-nav--open]="menuOpen()" aria-label="Menú principal">
-          <a [routerLink]="['/', league.slug()]" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
-          <a *ngFor="let t of tournaments()" [routerLink]="['/', league.slug(), 'torneo', t.id]" routerLinkActive="active">{{ t.name }}</a>
-          <a [routerLink]="['/', league.slug(), 'noticias']" routerLinkActive="active">Noticias</a>
+        <nav class="nav" [class.nav--open]="menuOpen()" aria-label="Secciones">
+          <a [routerLink]="['/', league.slug()]" [class.active]="league.section() === 'home'">Inicio</a>
+          <ng-container *ngIf="current()">
+            <a *ngFor="let t of tabs" [routerLink]="tabLink()" [queryParams]="{ tab: t.key === 'partidos' ? null : t.key }"
+              [class.active]="tabActive(t.key)">{{ t.label }}</a>
+          </ng-container>
+          <a [routerLink]="['/', league.slug(), 'noticias']" [class.active]="league.section() === 'news'">Noticias</a>
         </nav>
 
-        <div class="pub-tools">
-          <form class="pub-search" [class.pub-search--open]="searchOpen()" (ngSubmit)="search()" role="search">
+        <div class="tools">
+          <form class="search" [class.search--open]="searchOpen()" (ngSubmit)="search()" role="search">
+            <i class="pi pi-search"></i>
             <input name="q" [(ngModel)]="query" placeholder="Buscar equipo o jugador" aria-label="Buscar equipo o jugador" />
           </form>
-          <button type="button" class="pub-icon" (click)="searchOpen.set(!searchOpen())" aria-label="Buscar"><i class="pi pi-search"></i></button>
-          <button type="button" class="pub-icon" (click)="league.toggleTheme()" [attr.aria-label]="league.dark() ? 'Tema claro' : 'Tema oscuro'"
+          <button type="button" class="icon search-toggle" (click)="searchOpen.set(!searchOpen())" aria-label="Buscar"><i class="pi pi-search"></i></button>
+          <button type="button" class="icon" (click)="league.toggleTheme()" [attr.aria-label]="league.dark() ? 'Tema claro' : 'Tema oscuro'"
             [title]="league.dark() ? 'Tema claro' : 'Tema oscuro'">
             <i class="pi" [class.pi-sun]="league.dark()" [class.pi-moon]="!league.dark()"></i>
           </button>
-          <button type="button" class="pub-icon pub-burger" (click)="menuOpen.set(!menuOpen())" aria-label="Menú" [attr.aria-expanded]="menuOpen()">
+          <a routerLink="/login" class="panel-btn"><i class="pi pi-sliders-h"></i><span>Panel de la liga</span></a>
+          <button type="button" class="icon burger" (click)="menuOpen.set(!menuOpen())" aria-label="Menú" [attr.aria-expanded]="menuOpen()">
             <i class="pi" [class.pi-bars]="!menuOpen()" [class.pi-times]="menuOpen()"></i>
           </button>
         </div>
       </div>
     </header>
 
-    <main class="pub-main">
+    <!-- ══ Encabezado: torneo activo o liga ═════════════════════════════════ -->
+    <section class="hero" *ngIf="showHero()">
+      <div class="hero__inner pub-wrap">
+        <div class="hero__text">
+          <div class="hero__eyebrow">{{ heroEyebrow() }}</div>
+          <h1>{{ inTournament() ? current()?.name : info()?.name }}</h1>
+          <p class="hero__desc">{{ heroDescription() }}</p>
+          <p class="hero__meta">
+            <span class="hero__live" *ngIf="inTournament() && current()?.matches_live"><span class="pub-live-dot"></span> En vivo ·</span>
+            {{ heroMeta() }}
+          </p>
+        </div>
+        <div class="hero__side" *ngIf="tournaments().length">
+          <label for="hero-select">Torneo</label>
+          <div class="select">
+            <select id="hero-select" [ngModel]="inTournament() ? current()?.id : null" (ngModelChange)="chooseTournament($event)">
+              <option [ngValue]="null" disabled *ngIf="!inTournament()">Elige un torneo…</option>
+              <option *ngFor="let t of tournaments()" [ngValue]="t.id">{{ t.name }}{{ t.category_name ? ' · ' + t.category_name : '' }}</option>
+            </select>
+            <i class="pi pi-chevron-down"></i>
+          </div>
+          <app-share [text]="(inTournament() ? current()?.name : info()?.name) ?? ''" />
+        </div>
+      </div>
+    </section>
+
+    <main class="main" [class.main--flat]="!showHero()">
       <router-outlet />
     </main>
 
-    <footer class="pub-footer">
-      <div class="pub-wrap pub-footer__inner">
+    <!-- ══ Pie ══════════════════════════════════════════════════════════════ -->
+    <footer class="footer">
+      <div class="pub-wrap footer__inner">
         <div>
           <strong>{{ info()?.name }}</strong>
-          <p *ngIf="info()?.about" class="pub-footer__about">{{ info()!.about }}</p>
+          <p *ngIf="info()?.about" class="footer__about">{{ info()!.about }}</p>
         </div>
-        <ul class="pub-footer__contact" *ngIf="info() as l">
+        <ul class="footer__contact" *ngIf="info() as l">
           <li *ngIf="l.contact_email"><i class="pi pi-envelope"></i> <a [href]="'mailto:' + l.contact_email">{{ l.contact_email }}</a></li>
           <li *ngIf="l.contact_phone"><i class="pi pi-phone"></i> {{ l.contact_phone }}</li>
           <li *ngIf="l.facebook_url"><i class="pi pi-facebook"></i> <a [href]="l.facebook_url" target="_blank" rel="noopener">Facebook</a></li>
           <li *ngIf="l.instagram_url"><i class="pi pi-instagram"></i> <a [href]="l.instagram_url" target="_blank" rel="noopener">Instagram</a></li>
           <li *ngIf="l.website_url"><i class="pi pi-globe"></i> <a [href]="l.website_url" target="_blank" rel="noopener">Sitio web</a></li>
         </ul>
-        <div class="pub-footer__end">
-          <app-share [text]="info()?.name ?? ''" />
-          <a routerLink="/login" class="pub-footer__panel"><i class="pi pi-lock"></i> Panel de la liga</a>
+        <div class="footer__end">
           <small>© {{ year }} · Resultados en tiempo real
-            <span class="pub-live" [class.pub-live--on]="league.liveStatus() === 'live'" [title]="league.liveStatus() === 'live' ? 'Conectado en vivo' : 'Reconectando…'"></span>
+            <span class="live-state" [class.live-state--on]="league.liveStatus() === 'live'"
+              [title]="league.liveStatus() === 'live' ? 'Conectado en vivo' : 'Reconectando…'"></span>
           </small>
         </div>
       </div>
     </footer>
+
+    <app-match-modal *ngIf="league.openMatch() as om" [tournamentId]="om.tournamentId" [matchId]="om.matchId"
+      (close)="league.openMatch.set(null)" />
   </ng-template>
 </div>

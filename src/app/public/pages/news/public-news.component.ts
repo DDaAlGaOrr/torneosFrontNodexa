@@ -15,7 +15,7 @@ const PAGE = 12;
   imports: [CommonModule, RouterLink],
   template: `
     <div class="pub-wrap">
-      <div class="pub-section__head"><h2>Noticias</h2></div>
+      <div class="pub-head"><div><h2>Noticias</h2><p>Avisos y crónicas de la liga.</p></div></div>
       <div class="list" *ngIf="items().length; else empty">
         <a *ngFor="let n of items()" class="item pub-card" [routerLink]="['/', slug(), 'noticias', n.id]">
           <div class="item__img" *ngIf="n.image_url" [style.background-image]="'url(' + n.image_url + ')'"></div>
@@ -40,7 +40,7 @@ const PAGE = 12;
     `
       .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
       .item { display: flex; flex-direction: column; overflow: hidden; color: var(--text); text-decoration: none; }
-      .item:hover h3 { text-decoration: underline; }
+      .item:hover h3 { color: var(--accent-text); }
       .item__img { height: 170px; background-size: cover; background-position: center; background-color: var(--hover); }
       .item__body { padding: 14px 16px 16px; }
       .item__body small { color: var(--muted); }
